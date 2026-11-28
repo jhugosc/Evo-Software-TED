@@ -53,29 +53,21 @@ public class BillableHourDAO {
     
     public List<BillableHour> findByCustomerId(Long customerId) throws SQLException {
         String sql = "SELECT * FROM billable_hours WHERE customer_id = ? ORDER BY date_logged DESC";
-        List<BillableHour> hours = new ArrayList<>();
-        
-        try (Connection conn = LibertyConnectionManager.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
-            stmt.setLong(1, customerId);
-            try (ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()) {
-                    hours.add(mapRowToBillableHour(rs));
-                }
-            }
-        }
-        return hours;
+        return findByForeignKey(sql, customerId);
     }
-    
+
     public List<BillableHour> findByUserId(Long userId) throws SQLException {
         String sql = "SELECT * FROM billable_hours WHERE user_id = ? ORDER BY date_logged DESC";
+        return findByForeignKey(sql, userId);
+    }
+
+    private List<BillableHour> findByForeignKey(String sql, Long id) throws SQLException {
         List<BillableHour> hours = new ArrayList<>();
         
         try (Connection conn = LibertyConnectionManager.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
-            stmt.setLong(1, userId);
+            stmt.setLong(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     hours.add(mapRowToBillableHour(rs));
