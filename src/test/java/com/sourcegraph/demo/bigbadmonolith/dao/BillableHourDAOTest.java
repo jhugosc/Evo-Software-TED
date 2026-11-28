@@ -51,7 +51,7 @@ class BillableHourDAOTest {
 
     @BeforeAll
     static void createDatabaseAndFixtures() throws SQLException {
-        // The original fallback resolves its relative JDBC URL against this directory.
+        // Na contingência, o Derby resolve o caminho relativo da URL JDBC a partir deste diretório.
         previousDerbyHome = System.setProperty(DERBY_HOME, derbyHome.toAbsolutePath().toString());
         databasePath = derbyHome.resolve("data").resolve("bigbadmonolith").toAbsolutePath();
 
@@ -74,7 +74,7 @@ class BillableHourDAOTest {
             categoryId = insert(conn, "INSERT INTO billing_categories (name, hourly_rate) VALUES (?, ?)",
                     "Consultoria", new BigDecimal("120.00"));
 
-            // An older match is inserted first for each filter so insertion order cannot pass.
+            // Cada busca tem um lançamento mais antigo inserido primeiro para distinguir a ordenação por data da ordem de inserção.
             customerOnlyHourId = insertHour(conn, customerId, otherUserId,
                     new LocalDate(2024, 1, 10), new BigDecimal("1.50"), "Revisão");
             userOnlyHourId = insertHour(conn, otherCustomerId, userId,
@@ -89,7 +89,7 @@ class BillableHourDAOTest {
     static void shutDownTestDatabase() {
         try {
             if (databasePath != null && Files.isRegularFile(databasePath.resolve("service.properties"))) {
-                // Stop the test JVM's Derby engine so Windows releases derby.log.
+                // Encerra o Derby no processo de testes para liberar derby.log no Windows.
                 SQLException shutdown = assertThrows(SQLException.class,
                         () -> DriverManager.getConnection("jdbc:derby:;shutdown=true"));
                 assertEquals("XJ015", shutdown.getSQLState(), "Encerramento do Derby no processo de testes");
