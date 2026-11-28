@@ -17,9 +17,19 @@ import java.util.Map;
 
 public class BillingService {
     
-    private BillableHourDAO billableHourDAO = new BillableHourDAO();
-    private BillingCategoryDAO categoryDAO = new BillingCategoryDAO();
-    private CustomerDAO customerDAO = new CustomerDAO();
+    private final BillableHourDAO billableHourDAO;
+    private final BillingCategoryDAO categoryDAO;
+    private final CustomerDAO customerDAO;
+
+    public BillingService() {
+        this(new BillableHourDAO(), new BillingCategoryDAO(), new CustomerDAO());
+    }
+
+    public BillingService(BillableHourDAO billableHourDAO, BillingCategoryDAO categoryDAO, CustomerDAO customerDAO) {
+        this.billableHourDAO = billableHourDAO;
+        this.categoryDAO = categoryDAO;
+        this.customerDAO = customerDAO;
+    }
     
     public Map<String, Object> generateCustomerBill(Long customerId) throws SQLException {
         Customer customer = customerDAO.findById(customerId);

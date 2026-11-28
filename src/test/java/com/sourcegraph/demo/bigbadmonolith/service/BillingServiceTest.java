@@ -1,5 +1,6 @@
 package com.sourcegraph.demo.bigbadmonolith.service;
 
+import com.sourcegraph.demo.bigbadmonolith.dao.BillableHourDAO;
 import com.sourcegraph.demo.bigbadmonolith.dao.BillingCategoryDAO;
 import com.sourcegraph.demo.bigbadmonolith.dao.CustomerDAO;
 import com.sourcegraph.demo.bigbadmonolith.entity.BillableHour;
@@ -9,7 +10,6 @@ import org.joda.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Field;
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,30 +19,25 @@ class BillingServiceTest {
     private static final Long CATEGORY_ID = 20L;
     private static final LocalDate MONDAY = new LocalDate(2020, 1, 6);
 
-    private final BillingService service = new BillingService();
+    private BillingService service;
     private final BillableHour hour = new BillableHour(CUSTOMER_ID, 1L, CATEGORY_ID,
             BigDecimal.ONE, null, MONDAY);
 
     @BeforeEach
-    void setUp() throws ReflectiveOperationException {
-        replaceDao("customerDAO", new CustomerDAO() {
+    void setUp() {
+        CustomerDAO customerDAO = new CustomerDAO() {
             @Override
             public Customer findById(Long id) {
                 return CUSTOMER_ID.equals(id) ? new Customer() : null;
             }
-        });
-        replaceDao("categoryDAO", new BillingCategoryDAO() {
+        };
+        BillingCategoryDAO categoryDAO = new BillingCategoryDAO() {
             @Override
             public BillingCategory findById(Long id) {
                 return CATEGORY_ID.equals(id) ? new BillingCategory() : null;
             }
-        });
-    }
-
-    private void replaceDao(String name, Object dao) throws ReflectiveOperationException {
-        Field field = BillingService.class.getDeclaredField(name);
-        field.setAccessible(true);
-        field.set(service, dao);
+        };
+        service = new BillingService(new BillableHourDAO(), categoryDAO, customerDAO);
     }
 
     @Test
