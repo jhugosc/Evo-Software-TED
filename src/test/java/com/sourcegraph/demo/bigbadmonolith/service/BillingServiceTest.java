@@ -11,8 +11,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BillingServiceTest {
     private static final Long CUSTOMER_ID = 10L;
@@ -100,6 +104,65 @@ class BillingServiceTest {
         hour.setHours(BigDecimal.ZERO);
         hour.setDateLogged(null);
         assertEquals("Invalid customer ID. Invalid category ID. Hours must be greater than zero. Date logged is required.",
+                service.validateBillableHour(hour));
+    }
+
+    @Test
+    void validWeekdayHasNoMessages() {
+        ValidationResult result = service.validateBillableHourResult(hour);
+
+        assertTrue(result.isValid());
+        assertTrue(result.errors().isEmpty());
+        assertTrue(result.warnings().isEmpty());
+    }
+
+    @Test
+    void weekendWarningAloneKeepsEntryValid() {
+        hour.setDateLogged(MONDAY.plusDays(5));
+        ValidationResult result = service.validateBillableHourResult(hour);
+
+        assertTrue(result.isValid());
+        assertTrue(result.errors().isEmpty());
+        assertEquals(List.of("Warning: Hours logged on weekend."), result.warnings());
+    }
+
+    @Test
+    void separatesWeekendWarningFromValidationErrors() {
+        hour.setCustomerId(99L);
+        hour.setHours(BigDecimal.ZERO);
+        hour.setDateLogged(MONDAY.plusDays(5));
+        ValidationResult result = service.validateBillableHourResult(hour);
+
+        assertFalse(result.isValid());
+        assertEquals(List.of("Invalid customer ID.", "Hours must be greater than zero."), result.errors());
+        assertEquals(List.of("Warning: Hours logged on weekend."), result.warnings());
+        assertEquals("Invalid customer ID. Hours must be greater than zero. Warning: Hours logged on weekend.",
+                service.validateBillableHour(hour));
+    }
+
+    @Test
+    void databaseFailuresAreErrorsAndValidationContinues() {
+        CustomerDAO customerDAO = new CustomerDAO() {
+            @Override
+            public Customer findById(Long id) throws SQLException {
+                throw new SQLException();
+            }
+        };
+        BillingCategoryDAO categoryDAO = new BillingCategoryDAO() {
+            @Override
+            public BillingCategory findById(Long id) throws SQLException {
+                throw new SQLException();
+            }
+        };
+        service = new BillingService(new BillableHourDAO(), categoryDAO, customerDAO);
+        hour.setDateLogged(null);
+        ValidationResult result = service.validateBillableHourResult(hour);
+
+        assertFalse(result.isValid());
+        assertEquals(List.of("Database error checking customer.", "Database error checking category.",
+                "Date logged is required."), result.errors());
+        assertTrue(result.warnings().isEmpty());
+        assertEquals("Database error checking customer. Database error checking category. Date logged is required.",
                 service.validateBillableHour(hour));
     }
 }

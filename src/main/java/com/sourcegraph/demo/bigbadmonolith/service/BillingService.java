@@ -20,6 +20,7 @@ public class BillingService {
     private final BillableHourDAO billableHourDAO;
     private final BillingCategoryDAO categoryDAO;
     private final CustomerDAO customerDAO;
+    private final BillableHourValidator validator;
 
     public BillingService() {
         this(new BillableHourDAO(), new BillingCategoryDAO(), new CustomerDAO());
@@ -29,6 +30,7 @@ public class BillingService {
         this.billableHourDAO = billableHourDAO;
         this.categoryDAO = categoryDAO;
         this.customerDAO = customerDAO;
+        this.validator = new BillableHourValidator(customerDAO, categoryDAO);
     }
     
     public Map<String, Object> generateCustomerBill(Long customerId) throws SQLException {
@@ -97,38 +99,10 @@ public class BillingService {
     
 
     public String validateBillableHour(BillableHour hour) {
-        String validationErrors = "";
-        
-        try {
-            Customer customer = customerDAO.findById(hour.getCustomerId());
-            if (customer == null) {
-                validationErrors += "Invalid customer ID. ";
-            }
-        } catch (SQLException e) {
-            validationErrors += "Database error checking customer. ";
-        }
-        
-        try {
-            BillingCategory category = categoryDAO.findById(hour.getCategoryId());
-            if (category == null) {
-                validationErrors += "Invalid category ID. ";
-            }
-        } catch (SQLException e) {
-            validationErrors += "Database error checking category. ";
-        }
-        
-        if (hour.getHours() == null || hour.getHours().compareTo(BigDecimal.ZERO) <= 0) {
-            validationErrors += "Hours must be greater than zero. ";
-        }
-        
-        if (hour.getDateLogged() == null) {
-            validationErrors += "Date logged is required. ";
-        } else if (hour.getDateLogged().isAfter(LocalDate.now())) {
-            validationErrors += "Date logged cannot be in the future. ";
-        } else if (!DateTimeUtils.isWorkingDay(hour.getDateLogged())) {
-            validationErrors += "Warning: Hours logged on weekend. ";
-        }
-        
-        return validationErrors.trim();
+        return validateBillableHourResult(hour).asText();
+    }
+
+    public ValidationResult validateBillableHourResult(BillableHour hour) {
+        return validator.validate(hour);
     }
 }
