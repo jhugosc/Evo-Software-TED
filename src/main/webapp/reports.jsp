@@ -232,8 +232,13 @@
                     Class.forName("org.apache.derby.jdbc.EmbeddedDriver");
                     conn = DriverManager.getConnection(dbUrl);
                     
-                    String startDate = year + "-" + month + "-01";
-                    String endDate = year + "-" + month + "-31";
+                    java.time.YearMonth selectedMonth = java.time.YearMonth.of(
+                        Integer.parseInt(year),
+                        Integer.parseInt(month)
+                    );
+
+                    String startDate = selectedMonth.atDay(1).toString();
+                    String endDate = selectedMonth.atEndOfMonth().toString();
                     
                     pstmt = conn.prepareStatement(
                         "SELECT c.name as customer_name, " +
