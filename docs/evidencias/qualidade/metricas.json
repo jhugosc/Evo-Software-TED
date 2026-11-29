@@ -1,0 +1,1686 @@
+{
+  "collected_at_brt": "2026-11-29T13:14:43-03:00",
+  "method": {
+    "complexity": "1 + if, for, while, catch, case, ternário, && e ||; comentários/literais ignorados; inclui lambdas no método externo; estimativa lexical, não AST",
+    "duplication": "União de tokens em janelas idênticas de 50 tokens no Java de produção; comentários/literais ignorados; indicador aproximado, não percentual de linhas duplicadas de CPD/Sonar",
+    "coverage": "JaCoCo 0.8.13; Java compilado de produção; JSP gerada pelo servidor não integra o denominador"
+  },
+  "legacy": {
+    "ref": "8f9d3e4699a340addaddeb1928b7b21af57e235e",
+    "production_java_files": 15,
+    "methods": {
+      "util/DateTimeUtils.java#formatDateTimeVerbose": {
+        "complexity_lexical": 7,
+        "decisions": 6
+      },
+      "util/DateTimeUtils.java#formatForDisplay": {
+        "complexity_lexical": 1,
+        "decisions": 0
+      },
+      "util/DateTimeUtils.java#isWorkingDay": {
+        "complexity_lexical": 2,
+        "decisions": 1
+      },
+      "dao/BillableHourDAO.java#findByCustomerId": {
+        "complexity_lexical": 2,
+        "decisions": 1
+      },
+      "dao/BillableHourDAO.java#findByUserId": {
+        "complexity_lexical": 2,
+        "decisions": 1
+      }
+    },
+    "hours_view_scriptlet_blocks": 8,
+    "hours_view_dao_instantiations": 4,
+    "hours_controller_dao_instantiations": 0,
+    "duplication_proxy": {
+      "window_tokens": 50,
+      "total_tokens": 7047,
+      "repeated_tokens": 1447,
+      "repeated_token_ratio": 0.2053
+    }
+  },
+  "integrated_before_quality": {
+    "ref": "a40fea34a76c16230d253b182a2474c1964ee056",
+    "production_java_files": 18,
+    "methods": {
+      "util/DateTimeUtils.java#formatDateTimeVerbose": {
+        "complexity_lexical": 2,
+        "decisions": 1
+      },
+      "util/DateTimeUtils.java#formatForDisplay": {
+        "complexity_lexical": 1,
+        "decisions": 0
+      },
+      "util/DateTimeUtils.java#isWorkingDay": {
+        "complexity_lexical": 2,
+        "decisions": 1
+      },
+      "dao/BillableHourDAO.java#findByCustomerId": {
+        "complexity_lexical": 1,
+        "decisions": 0
+      },
+      "dao/BillableHourDAO.java#findByUserId": {
+        "complexity_lexical": 1,
+        "decisions": 0
+      },
+      "dao/BillableHourDAO.java#findByForeignKey": {
+        "complexity_lexical": 2,
+        "decisions": 1
+      },
+      "controller/HoursController.java#doGet": {
+        "complexity_lexical": 1,
+        "decisions": 0
+      },
+      "controller/HoursController.java#doPost": {
+        "complexity_lexical": 2,
+        "decisions": 1
+      },
+      "controller/HoursController.java#registerHours": {
+        "complexity_lexical": 6,
+        "decisions": 5
+      },
+      "controller/HoursController.java#loadPageData": {
+        "complexity_lexical": 5,
+        "decisions": 4
+      },
+      "controller/HoursController.java#loadRecentHours": {
+        "complexity_lexical": 11,
+        "decisions": 10
+      }
+    },
+    "hours_view_scriptlet_blocks": 0,
+    "hours_view_dao_instantiations": 0,
+    "hours_controller_dao_instantiations": 4,
+    "duplication_proxy": {
+      "window_tokens": 50,
+      "total_tokens": 9009,
+      "repeated_tokens": 1597,
+      "repeated_token_ratio": 0.1773
+    }
+  },
+  "quality_worktree": {
+    "head": "5dc328852268bf1c994ac9f3f479d28da6d18bc4",
+    "branch": "refactor/quality-testability",
+    "production_source_sha256": "65934ca6d9e3795746a2d9d7dbb34e95f97517b9cb9316a6e4704b5cd9e3e0cd",
+    "production_java_files": 19,
+    "methods": {
+      "util/DateTimeUtils.java#formatDateTimeVerbose": {
+        "complexity_lexical": 2,
+        "decisions": 1
+      },
+      "util/DateTimeUtils.java#formatForDisplay": {
+        "complexity_lexical": 1,
+        "decisions": 0
+      },
+      "util/DateTimeUtils.java#isWorkingDay": {
+        "complexity_lexical": 2,
+        "decisions": 1
+      },
+      "dao/BillableHourDAO.java#findByCustomerId": {
+        "complexity_lexical": 1,
+        "decisions": 0
+      },
+      "dao/BillableHourDAO.java#findByUserId": {
+        "complexity_lexical": 1,
+        "decisions": 0
+      },
+      "dao/BillableHourDAO.java#findByForeignKey": {
+        "complexity_lexical": 2,
+        "decisions": 1
+      },
+      "controller/HoursController.java#doGet": {
+        "complexity_lexical": 1,
+        "decisions": 0
+      },
+      "controller/HoursController.java#doPost": {
+        "complexity_lexical": 2,
+        "decisions": 1
+      },
+      "controller/HoursController.java#registerHours": {
+        "complexity_lexical": 6,
+        "decisions": 5
+      },
+      "controller/HoursController.java#loadPageData": {
+        "complexity_lexical": 5,
+        "decisions": 4
+      },
+      "service/RecentHoursService.java#prepareRows": {
+        "complexity_lexical": 11,
+        "decisions": 10
+      }
+    },
+    "hours_view_scriptlet_blocks": 0,
+    "hours_view_dao_instantiations": 0,
+    "hours_controller_dao_instantiations": 4,
+    "duplication_proxy": {
+      "window_tokens": 50,
+      "total_tokens": 9268,
+      "repeated_tokens": 1664,
+      "repeated_token_ratio": 0.1795
+    },
+    "tests": {
+      "suites": [
+        {
+          "name": "com.sourcegraph.demo.bigbadmonolith.controller.HoursControllerTest",
+          "tests": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.sourcegraph.demo.bigbadmonolith.dao.BillableHourDAOTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.sourcegraph.demo.bigbadmonolith.service.BillingPersistenceIntegrationTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.sourcegraph.demo.bigbadmonolith.service.BillingServiceReportTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.sourcegraph.demo.bigbadmonolith.service.BillingServiceTest",
+          "tests": 24,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.sourcegraph.demo.bigbadmonolith.service.RecentHoursServiceTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.sourcegraph.demo.bigbadmonolith.util.DateTimeUtilsTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "tests": 88,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "coverage": {
+      "project": {
+        "INSTRUCTION": {
+          "missed": 951,
+          "covered": 2045,
+          "percent": 68.26
+        },
+        "BRANCH": {
+          "missed": 83,
+          "covered": 129,
+          "percent": 60.85
+        },
+        "LINE": {
+          "missed": 240,
+          "covered": 540,
+          "percent": 69.23
+        },
+        "COMPLEXITY": {
+          "missed": 97,
+          "covered": 156,
+          "percent": 61.66
+        },
+        "METHOD": {
+          "missed": 40,
+          "covered": 107,
+          "percent": 72.79
+        },
+        "CLASS": {
+          "missed": 3,
+          "covered": 16,
+          "percent": 84.21
+        }
+      },
+      "classes": {
+        "com/sourcegraph/demo/bigbadmonolith/controller/HoursController": {
+          "INSTRUCTION": {
+            "missed": 0,
+            "covered": 320,
+            "percent": 100.0
+          },
+          "BRANCH": {
+            "missed": 0,
+            "covered": 16,
+            "percent": 100.0
+          },
+          "LINE": {
+            "missed": 0,
+            "covered": 87,
+            "percent": 100.0
+          },
+          "COMPLEXITY": {
+            "missed": 0,
+            "covered": 16,
+            "percent": 100.0
+          },
+          "METHOD": {
+            "missed": 0,
+            "covered": 8,
+            "percent": 100.0
+          },
+          "CLASS": {
+            "missed": 0,
+            "covered": 1,
+            "percent": 100.0
+          }
+        },
+        "com/sourcegraph/demo/bigbadmonolith/service/BillingService": {
+          "INSTRUCTION": {
+            "missed": 0,
+            "covered": 317,
+            "percent": 100.0
+          },
+          "BRANCH": {
+            "missed": 0,
+            "covered": 22,
+            "percent": 100.0
+          },
+          "LINE": {
+            "missed": 0,
+            "covered": 71,
+            "percent": 100.0
+          },
+          "COMPLEXITY": {
+            "missed": 0,
+            "covered": 21,
+            "percent": 100.0
+          },
+          "METHOD": {
+            "missed": 0,
+            "covered": 10,
+            "percent": 100.0
+          },
+          "CLASS": {
+            "missed": 0,
+            "covered": 1,
+            "percent": 100.0
+          }
+        },
+        "com/sourcegraph/demo/bigbadmonolith/service/DatabaseService": {
+          "INSTRUCTION": {
+            "missed": 39,
+            "covered": 0,
+            "percent": 0.0
+          },
+          "LINE": {
+            "missed": 10,
+            "covered": 0,
+            "percent": 0.0
+          },
+          "COMPLEXITY": {
+            "missed": 8,
+            "covered": 0,
+            "percent": 0.0
+          },
+          "METHOD": {
+            "missed": 8,
+            "covered": 0,
+            "percent": 0.0
+          },
+          "CLASS": {
+            "missed": 1,
+            "covered": 0,
+            "percent": 0.0
+          }
+        },
+        "com/sourcegraph/demo/bigbadmonolith/service/BillableHourValidator": {
+          "INSTRUCTION": {
+            "missed": 2,
+            "covered": 151,
+            "percent": 98.69
+          },
+          "BRANCH": {
+            "missed": 1,
+            "covered": 25,
+            "percent": 96.15
+          },
+          "LINE": {
+            "missed": 1,
+            "covered": 42,
+            "percent": 97.67
+          },
+          "COMPLEXITY": {
+            "missed": 1,
+            "covered": 17,
+            "percent": 94.44
+          },
+          "METHOD": {
+            "missed": 0,
+            "covered": 5,
+            "percent": 100.0
+          },
+          "CLASS": {
+            "missed": 0,
+            "covered": 1,
+            "percent": 100.0
+          }
+        },
+        "com/sourcegraph/demo/bigbadmonolith/service/RecentHoursService": {
+          "INSTRUCTION": {
+            "missed": 0,
+            "covered": 213,
+            "percent": 100.0
+          },
+          "BRANCH": {
+            "missed": 0,
+            "covered": 20,
+            "percent": 100.0
+          },
+          "LINE": {
+            "missed": 0,
+            "covered": 38,
+            "percent": 100.0
+          },
+          "COMPLEXITY": {
+            "missed": 0,
+            "covered": 12,
+            "percent": 100.0
+          },
+          "METHOD": {
+            "missed": 0,
+            "covered": 2,
+            "percent": 100.0
+          },
+          "CLASS": {
+            "missed": 0,
+            "covered": 1,
+            "percent": 100.0
+          }
+        },
+        "com/sourcegraph/demo/bigbadmonolith/service/DataInitializationService": {
+          "INSTRUCTION": {
+            "missed": 241,
+            "covered": 0,
+            "percent": 0.0
+          },
+          "BRANCH": {
+            "missed": 2,
+            "covered": 0,
+            "percent": 0.0
+          },
+          "LINE": {
+            "missed": 29,
+            "covered": 0,
+            "percent": 0.0
+          },
+          "COMPLEXITY": {
+            "missed": 3,
+            "covered": 0,
+            "percent": 0.0
+          },
+          "METHOD": {
+            "missed": 2,
+            "covered": 0,
+            "percent": 0.0
+          },
+          "CLASS": {
+            "missed": 1,
+            "covered": 0,
+            "percent": 0.0
+          }
+        },
+        "com/sourcegraph/demo/bigbadmonolith/service/ValidationResult": {
+          "INSTRUCTION": {
+            "missed": 0,
+            "covered": 31,
+            "percent": 100.0
+          },
+          "LINE": {
+            "missed": 0,
+            "covered": 6,
+            "percent": 100.0
+          },
+          "COMPLEXITY": {
+            "missed": 0,
+            "covered": 3,
+            "percent": 100.0
+          },
+          "METHOD": {
+            "missed": 0,
+            "covered": 3,
+            "percent": 100.0
+          },
+          "CLASS": {
+            "missed": 0,
+            "covered": 1,
+            "percent": 100.0
+          }
+        },
+        "com/sourcegraph/demo/bigbadmonolith/entity/BillableHour": {
+          "INSTRUCTION": {
+            "missed": 3,
+            "covered": 107,
+            "percent": 97.27
+          },
+          "LINE": {
+            "missed": 1,
+            "covered": 43,
+            "percent": 97.73
+          },
+          "COMPLEXITY": {
+            "missed": 1,
+            "covered": 18,
+            "percent": 94.74
+          },
+          "METHOD": {
+            "missed": 1,
+            "covered": 18,
+            "percent": 94.74
+          },
+          "CLASS": {
+            "missed": 0,
+            "covered": 1,
+            "percent": 100.0
+          }
+        },
+        "com/sourcegraph/demo/bigbadmonolith/entity/Customer": {
+          "INSTRUCTION": {
+            "missed": 16,
+            "covered": 55,
+            "percent": 77.46
+          },
+          "LINE": {
+            "missed": 8,
+            "covered": 21,
+            "percent": 72.41
+          },
+          "COMPLEXITY": {
+            "missed": 4,
+            "covered": 9,
+            "percent": 69.23
+          },
+          "METHOD": {
+            "missed": 4,
+            "covered": 9,
+            "percent": 69.23
+          },
+          "CLASS": {
+            "missed": 0,
+            "covered": 1,
+            "percent": 100.0
+          }
+        },
+        "com/sourcegraph/demo/bigbadmonolith/entity/BillingCategory": {
+          "INSTRUCTION": {
+            "missed": 12,
+            "covered": 46,
+            "percent": 79.31
+          },
+          "LINE": {
+            "missed": 6,
+            "covered": 18,
+            "percent": 75.0
+          },
+          "COMPLEXITY": {
+            "missed": 3,
+            "covered": 8,
+            "percent": 72.73
+          },
+          "METHOD": {
+            "missed": 3,
+            "covered": 8,
+            "percent": 72.73
+          },
+          "CLASS": {
+            "missed": 0,
+            "covered": 1,
+            "percent": 100.0
+          }
+        },
+        "com/sourcegraph/demo/bigbadmonolith/entity/User": {
+          "INSTRUCTION": {
+            "missed": 8,
+            "covered": 37,
+            "percent": 82.22
+          },
+          "LINE": {
+            "missed": 4,
+            "covered": 15,
+            "percent": 78.95
+          },
+          "COMPLEXITY": {
+            "missed": 2,
+            "covered": 7,
+            "percent": 77.78
+          },
+          "METHOD": {
+            "missed": 2,
+            "covered": 7,
+            "percent": 77.78
+          },
+          "CLASS": {
+            "missed": 0,
+            "covered": 1,
+            "percent": 100.0
+          }
+        },
+        "com/sourcegraph/demo/bigbadmonolith/dao/BillingCategoryDAO": {
+          "INSTRUCTION": {
+            "missed": 94,
+            "covered": 100,
+            "percent": 51.55
+          },
+          "BRANCH": {
+            "missed": 12,
+            "covered": 6,
+            "percent": 33.33
+          },
+          "LINE": {
+            "missed": 23,
+            "covered": 27,
+            "percent": 54.0
+          },
+          "COMPLEXITY": {
+            "missed": 12,
+            "covered": 4,
+            "percent": 25.0
+          },
+          "METHOD": {
+            "missed": 3,
+            "covered": 4,
+            "percent": 57.14
+          },
+          "CLASS": {
+            "missed": 0,
+            "covered": 1,
+            "percent": 100.0
+          }
+        },
+        "com/sourcegraph/demo/bigbadmonolith/dao/CustomerDAO": {
+          "INSTRUCTION": {
+            "missed": 146,
+            "covered": 135,
+            "percent": 48.04
+          },
+          "BRANCH": {
+            "missed": 29,
+            "covered": 11,
+            "percent": 27.5
+          },
+          "LINE": {
+            "missed": 33,
+            "covered": 31,
+            "percent": 48.44
+          },
+          "COMPLEXITY": {
+            "missed": 23,
+            "covered": 4,
+            "percent": 14.81
+          },
+          "METHOD": {
+            "missed": 3,
+            "covered": 4,
+            "percent": 57.14
+          },
+          "CLASS": {
+            "missed": 0,
+            "covered": 1,
+            "percent": 100.0
+          }
+        },
+        "com/sourcegraph/demo/bigbadmonolith/dao/ConnectionManager": {
+          "INSTRUCTION": {
+            "missed": 31,
+            "covered": 44,
+            "percent": 58.67
+          },
+          "BRANCH": {
+            "missed": 2,
+            "covered": 0,
+            "percent": 0.0
+          },
+          "LINE": {
+            "missed": 12,
+            "covered": 20,
+            "percent": 62.5
+          },
+          "COMPLEXITY": {
+            "missed": 3,
+            "covered": 4,
+            "percent": 57.14
+          },
+          "METHOD": {
+            "missed": 2,
+            "covered": 4,
+            "percent": 66.67
+          },
+          "CLASS": {
+            "missed": 0,
+            "covered": 1,
+            "percent": 100.0
+          }
+        },
+        "com/sourcegraph/demo/bigbadmonolith/dao/UserDAO": {
+          "INSTRUCTION": {
+            "missed": 200,
+            "covered": 94,
+            "percent": 31.97
+          },
+          "BRANCH": {
+            "missed": 19,
+            "covered": 7,
+            "percent": 26.92
+          },
+          "LINE": {
+            "missed": 52,
+            "covered": 25,
+            "percent": 32.47
+          },
+          "COMPLEXITY": {
+            "missed": 16,
+            "covered": 4,
+            "percent": 20.0
+          },
+          "METHOD": {
+            "missed": 4,
+            "covered": 3,
+            "percent": 42.86
+          },
+          "CLASS": {
+            "missed": 0,
+            "covered": 1,
+            "percent": 100.0
+          }
+        },
+        "com/sourcegraph/demo/bigbadmonolith/dao/LibertyConnectionManager": {
+          "INSTRUCTION": {
+            "missed": 78,
+            "covered": 19,
+            "percent": 19.59
+          },
+          "BRANCH": {
+            "missed": 6,
+            "covered": 2,
+            "percent": 25.0
+          },
+          "LINE": {
+            "missed": 31,
+            "covered": 7,
+            "percent": 18.42
+          },
+          "COMPLEXITY": {
+            "missed": 7,
+            "covered": 4,
+            "percent": 36.36
+          },
+          "METHOD": {
+            "missed": 3,
+            "covered": 4,
+            "percent": 57.14
+          },
+          "CLASS": {
+            "missed": 0,
+            "covered": 1,
+            "percent": 100.0
+          }
+        },
+        "com/sourcegraph/demo/bigbadmonolith/dao/BillableHourDAO": {
+          "INSTRUCTION": {
+            "missed": 28,
+            "covered": 282,
+            "percent": 90.97
+          },
+          "BRANCH": {
+            "missed": 7,
+            "covered": 13,
+            "percent": 65.0
+          },
+          "LINE": {
+            "missed": 8,
+            "covered": 63,
+            "percent": 88.73
+          },
+          "COMPLEXITY": {
+            "missed": 7,
+            "covered": 13,
+            "percent": 65.0
+          },
+          "METHOD": {
+            "missed": 1,
+            "covered": 9,
+            "percent": 90.0
+          },
+          "CLASS": {
+            "missed": 0,
+            "covered": 1,
+            "percent": 100.0
+          }
+        },
+        "com/sourcegraph/demo/bigbadmonolith/StartupListener": {
+          "INSTRUCTION": {
+            "missed": 50,
+            "covered": 0,
+            "percent": 0.0
+          },
+          "BRANCH": {
+            "missed": 4,
+            "covered": 0,
+            "percent": 0.0
+          },
+          "LINE": {
+            "missed": 21,
+            "covered": 0,
+            "percent": 0.0
+          },
+          "COMPLEXITY": {
+            "missed": 5,
+            "covered": 0,
+            "percent": 0.0
+          },
+          "METHOD": {
+            "missed": 3,
+            "covered": 0,
+            "percent": 0.0
+          },
+          "CLASS": {
+            "missed": 1,
+            "covered": 0,
+            "percent": 0.0
+          }
+        },
+        "com/sourcegraph/demo/bigbadmonolith/util/DateTimeUtils": {
+          "INSTRUCTION": {
+            "missed": 3,
+            "covered": 94,
+            "percent": 96.91
+          },
+          "BRANCH": {
+            "missed": 1,
+            "covered": 7,
+            "percent": 87.5
+          },
+          "LINE": {
+            "missed": 1,
+            "covered": 26,
+            "percent": 96.3
+          },
+          "COMPLEXITY": {
+            "missed": 2,
+            "covered": 12,
+            "percent": 85.71
+          },
+          "METHOD": {
+            "missed": 1,
+            "covered": 9,
+            "percent": 90.0
+          },
+          "CLASS": {
+            "missed": 0,
+            "covered": 1,
+            "percent": 100.0
+          }
+        }
+      }
+    }
+  },
+  "baseline_executions": {
+    "legacy": {
+      "ref": "8f9d3e4699a340addaddeb1928b7b21af57e235e",
+      "native_suite": {
+        "suites": [],
+        "tests": 0,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "native_coverage": null,
+      "build": "PASS",
+      "date_probe": {
+        "display_other_zone": "11/28/2026",
+        "verbose_null_exception": "java.lang.RuntimeException"
+      },
+      "common_utility_harness": {
+        "suites": [
+          {
+            "name": "com.sourcegraph.demo.bigbadmonolith.util.DateTimeUtilsTest",
+            "tests": 15,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "integrated": {
+      "ref": "a40fea34a76c16230d253b182a2474c1964ee056",
+      "native_suite": {
+        "suites": [
+          {
+            "name": "com.sourcegraph.demo.bigbadmonolith.dao.BillableHourDAOTest",
+            "tests": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "name": "com.sourcegraph.demo.bigbadmonolith.service.BillingServiceReportTest",
+            "tests": 11,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "name": "com.sourcegraph.demo.bigbadmonolith.service.BillingServiceTest",
+            "tests": 24,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "tests": 40,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "native_coverage": {
+        "project": {
+          "INSTRUCTION": {
+            "missed": 2151,
+            "covered": 805,
+            "percent": 27.23
+          },
+          "BRANCH": {
+            "missed": 158,
+            "covered": 54,
+            "percent": 25.47
+          },
+          "LINE": {
+            "missed": 549,
+            "covered": 232,
+            "percent": 29.71
+          },
+          "COMPLEXITY": {
+            "missed": 170,
+            "covered": 82,
+            "percent": 32.54
+          },
+          "METHOD": {
+            "missed": 89,
+            "covered": 57,
+            "percent": 39.04
+          },
+          "CLASS": {
+            "missed": 4,
+            "covered": 14,
+            "percent": 77.78
+          }
+        },
+        "classes": {
+          "com/sourcegraph/demo/bigbadmonolith/controller/HoursController": {
+            "INSTRUCTION": {
+              "missed": 493,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "BRANCH": {
+              "missed": 36,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "LINE": {
+              "missed": 126,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "COMPLEXITY": {
+              "missed": 27,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "METHOD": {
+              "missed": 9,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "CLASS": {
+              "missed": 1,
+              "covered": 0,
+              "percent": 0.0
+            }
+          },
+          "com/sourcegraph/demo/bigbadmonolith/service/BillingService": {
+            "INSTRUCTION": {
+              "missed": 22,
+              "covered": 295,
+              "percent": 93.06
+            },
+            "BRANCH": {
+              "missed": 0,
+              "covered": 22,
+              "percent": 100.0
+            },
+            "LINE": {
+              "missed": 4,
+              "covered": 67,
+              "percent": 94.37
+            },
+            "COMPLEXITY": {
+              "missed": 2,
+              "covered": 19,
+              "percent": 90.48
+            },
+            "METHOD": {
+              "missed": 2,
+              "covered": 8,
+              "percent": 80.0
+            },
+            "CLASS": {
+              "missed": 0,
+              "covered": 1,
+              "percent": 100.0
+            }
+          },
+          "com/sourcegraph/demo/bigbadmonolith/service/DatabaseService": {
+            "INSTRUCTION": {
+              "missed": 39,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "LINE": {
+              "missed": 10,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "COMPLEXITY": {
+              "missed": 8,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "METHOD": {
+              "missed": 8,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "CLASS": {
+              "missed": 1,
+              "covered": 0,
+              "percent": 0.0
+            }
+          },
+          "com/sourcegraph/demo/bigbadmonolith/service/BillableHourValidator": {
+            "INSTRUCTION": {
+              "missed": 2,
+              "covered": 151,
+              "percent": 98.69
+            },
+            "BRANCH": {
+              "missed": 1,
+              "covered": 25,
+              "percent": 96.15
+            },
+            "LINE": {
+              "missed": 1,
+              "covered": 42,
+              "percent": 97.67
+            },
+            "COMPLEXITY": {
+              "missed": 1,
+              "covered": 17,
+              "percent": 94.44
+            },
+            "METHOD": {
+              "missed": 0,
+              "covered": 5,
+              "percent": 100.0
+            },
+            "CLASS": {
+              "missed": 0,
+              "covered": 1,
+              "percent": 100.0
+            }
+          },
+          "com/sourcegraph/demo/bigbadmonolith/service/DataInitializationService": {
+            "INSTRUCTION": {
+              "missed": 241,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "BRANCH": {
+              "missed": 2,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "LINE": {
+              "missed": 29,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "COMPLEXITY": {
+              "missed": 3,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "METHOD": {
+              "missed": 2,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "CLASS": {
+              "missed": 1,
+              "covered": 0,
+              "percent": 0.0
+            }
+          },
+          "com/sourcegraph/demo/bigbadmonolith/service/ValidationResult": {
+            "INSTRUCTION": {
+              "missed": 0,
+              "covered": 31,
+              "percent": 100.0
+            },
+            "LINE": {
+              "missed": 0,
+              "covered": 6,
+              "percent": 100.0
+            },
+            "COMPLEXITY": {
+              "missed": 0,
+              "covered": 3,
+              "percent": 100.0
+            },
+            "METHOD": {
+              "missed": 0,
+              "covered": 3,
+              "percent": 100.0
+            },
+            "CLASS": {
+              "missed": 0,
+              "covered": 1,
+              "percent": 100.0
+            }
+          },
+          "com/sourcegraph/demo/bigbadmonolith/entity/BillableHour": {
+            "INSTRUCTION": {
+              "missed": 15,
+              "covered": 95,
+              "percent": 86.36
+            },
+            "LINE": {
+              "missed": 7,
+              "covered": 37,
+              "percent": 84.09
+            },
+            "COMPLEXITY": {
+              "missed": 4,
+              "covered": 15,
+              "percent": 78.95
+            },
+            "METHOD": {
+              "missed": 4,
+              "covered": 15,
+              "percent": 78.95
+            },
+            "CLASS": {
+              "missed": 0,
+              "covered": 1,
+              "percent": 100.0
+            }
+          },
+          "com/sourcegraph/demo/bigbadmonolith/entity/Customer": {
+            "INSTRUCTION": {
+              "missed": 47,
+              "covered": 24,
+              "percent": 33.8
+            },
+            "LINE": {
+              "missed": 20,
+              "covered": 9,
+              "percent": 31.03
+            },
+            "COMPLEXITY": {
+              "missed": 10,
+              "covered": 3,
+              "percent": 23.08
+            },
+            "METHOD": {
+              "missed": 10,
+              "covered": 3,
+              "percent": 23.08
+            },
+            "CLASS": {
+              "missed": 0,
+              "covered": 1,
+              "percent": 100.0
+            }
+          },
+          "com/sourcegraph/demo/bigbadmonolith/entity/BillingCategory": {
+            "INSTRUCTION": {
+              "missed": 34,
+              "covered": 24,
+              "percent": 41.38
+            },
+            "LINE": {
+              "missed": 15,
+              "covered": 9,
+              "percent": 37.5
+            },
+            "COMPLEXITY": {
+              "missed": 7,
+              "covered": 4,
+              "percent": 36.36
+            },
+            "METHOD": {
+              "missed": 7,
+              "covered": 4,
+              "percent": 36.36
+            },
+            "CLASS": {
+              "missed": 0,
+              "covered": 1,
+              "percent": 100.0
+            }
+          },
+          "com/sourcegraph/demo/bigbadmonolith/entity/User": {
+            "INSTRUCTION": {
+              "missed": 42,
+              "covered": 3,
+              "percent": 6.67
+            },
+            "LINE": {
+              "missed": 18,
+              "covered": 1,
+              "percent": 5.26
+            },
+            "COMPLEXITY": {
+              "missed": 8,
+              "covered": 1,
+              "percent": 11.11
+            },
+            "METHOD": {
+              "missed": 8,
+              "covered": 1,
+              "percent": 11.11
+            },
+            "CLASS": {
+              "missed": 0,
+              "covered": 1,
+              "percent": 100.0
+            }
+          },
+          "com/sourcegraph/demo/bigbadmonolith/dao/BillingCategoryDAO": {
+            "INSTRUCTION": {
+              "missed": 191,
+              "covered": 3,
+              "percent": 1.55
+            },
+            "BRANCH": {
+              "missed": 18,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "LINE": {
+              "missed": 49,
+              "covered": 1,
+              "percent": 2.0
+            },
+            "COMPLEXITY": {
+              "missed": 15,
+              "covered": 1,
+              "percent": 6.25
+            },
+            "METHOD": {
+              "missed": 6,
+              "covered": 1,
+              "percent": 14.29
+            },
+            "CLASS": {
+              "missed": 0,
+              "covered": 1,
+              "percent": 100.0
+            }
+          },
+          "com/sourcegraph/demo/bigbadmonolith/dao/CustomerDAO": {
+            "INSTRUCTION": {
+              "missed": 278,
+              "covered": 3,
+              "percent": 1.07
+            },
+            "BRANCH": {
+              "missed": 40,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "LINE": {
+              "missed": 63,
+              "covered": 1,
+              "percent": 1.56
+            },
+            "COMPLEXITY": {
+              "missed": 26,
+              "covered": 1,
+              "percent": 3.7
+            },
+            "METHOD": {
+              "missed": 6,
+              "covered": 1,
+              "percent": 14.29
+            },
+            "CLASS": {
+              "missed": 0,
+              "covered": 1,
+              "percent": 100.0
+            }
+          },
+          "com/sourcegraph/demo/bigbadmonolith/dao/ConnectionManager": {
+            "INSTRUCTION": {
+              "missed": 31,
+              "covered": 44,
+              "percent": 58.67
+            },
+            "BRANCH": {
+              "missed": 2,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "LINE": {
+              "missed": 12,
+              "covered": 20,
+              "percent": 62.5
+            },
+            "COMPLEXITY": {
+              "missed": 3,
+              "covered": 4,
+              "percent": 57.14
+            },
+            "METHOD": {
+              "missed": 2,
+              "covered": 4,
+              "percent": 66.67
+            },
+            "CLASS": {
+              "missed": 0,
+              "covered": 1,
+              "percent": 100.0
+            }
+          },
+          "com/sourcegraph/demo/bigbadmonolith/dao/UserDAO": {
+            "INSTRUCTION": {
+              "missed": 291,
+              "covered": 3,
+              "percent": 1.02
+            },
+            "BRANCH": {
+              "missed": 26,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "LINE": {
+              "missed": 76,
+              "covered": 1,
+              "percent": 1.3
+            },
+            "COMPLEXITY": {
+              "missed": 19,
+              "covered": 1,
+              "percent": 5.0
+            },
+            "METHOD": {
+              "missed": 6,
+              "covered": 1,
+              "percent": 14.29
+            },
+            "CLASS": {
+              "missed": 0,
+              "covered": 1,
+              "percent": 100.0
+            }
+          },
+          "com/sourcegraph/demo/bigbadmonolith/dao/LibertyConnectionManager": {
+            "INSTRUCTION": {
+              "missed": 78,
+              "covered": 19,
+              "percent": 19.59
+            },
+            "BRANCH": {
+              "missed": 6,
+              "covered": 2,
+              "percent": 25.0
+            },
+            "LINE": {
+              "missed": 31,
+              "covered": 7,
+              "percent": 18.42
+            },
+            "COMPLEXITY": {
+              "missed": 7,
+              "covered": 4,
+              "percent": 36.36
+            },
+            "METHOD": {
+              "missed": 3,
+              "covered": 4,
+              "percent": 57.14
+            },
+            "CLASS": {
+              "missed": 0,
+              "covered": 1,
+              "percent": 100.0
+            }
+          },
+          "com/sourcegraph/demo/bigbadmonolith/dao/BillableHourDAO": {
+            "INSTRUCTION": {
+              "missed": 227,
+              "covered": 83,
+              "percent": 26.77
+            },
+            "BRANCH": {
+              "missed": 18,
+              "covered": 2,
+              "percent": 10.0
+            },
+            "LINE": {
+              "missed": 49,
+              "covered": 22,
+              "percent": 30.99
+            },
+            "COMPLEXITY": {
+              "missed": 14,
+              "covered": 6,
+              "percent": 30.0
+            },
+            "METHOD": {
+              "missed": 5,
+              "covered": 5,
+              "percent": 50.0
+            },
+            "CLASS": {
+              "missed": 0,
+              "covered": 1,
+              "percent": 100.0
+            }
+          },
+          "com/sourcegraph/demo/bigbadmonolith/StartupListener": {
+            "INSTRUCTION": {
+              "missed": 50,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "BRANCH": {
+              "missed": 4,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "LINE": {
+              "missed": 21,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "COMPLEXITY": {
+              "missed": 5,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "METHOD": {
+              "missed": 3,
+              "covered": 0,
+              "percent": 0.0
+            },
+            "CLASS": {
+              "missed": 1,
+              "covered": 0,
+              "percent": 0.0
+            }
+          },
+          "com/sourcegraph/demo/bigbadmonolith/util/DateTimeUtils": {
+            "INSTRUCTION": {
+              "missed": 70,
+              "covered": 27,
+              "percent": 27.84
+            },
+            "BRANCH": {
+              "missed": 5,
+              "covered": 3,
+              "percent": 37.5
+            },
+            "LINE": {
+              "missed": 18,
+              "covered": 9,
+              "percent": 33.33
+            },
+            "COMPLEXITY": {
+              "missed": 11,
+              "covered": 3,
+              "percent": 21.43
+            },
+            "METHOD": {
+              "missed": 8,
+              "covered": 2,
+              "percent": 20.0
+            },
+            "CLASS": {
+              "missed": 0,
+              "covered": 1,
+              "percent": 100.0
+            }
+          }
+        }
+      },
+      "build": "PASS",
+      "date_probe": {
+        "display_other_zone": "11/29/2026",
+        "verbose_null_exception": "java.lang.IllegalArgumentException"
+      },
+      "common_utility_harness": {
+        "suites": [
+          {
+            "name": "com.sourcegraph.demo.bigbadmonolith.util.DateTimeUtilsTest",
+            "tests": 15,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "http_validation": {
+    "executed_at_brt": "2026-11-29T13:04:25-03:00",
+    "legacy_ref": "8f9d3e4699a340addaddeb1928b7b21af57e235e",
+    "quality_head": "b04a025b87fefaddb2de2d3796ccdb10bcb84aeb",
+    "servers": [
+      {
+        "label": "legacy",
+        "cases": [
+          {
+            "case": "GET index.jsp",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "GET customers.jsp",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "GET users.jsp",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "GET categories.jsp",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "GET hours.jsp",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "GET reports.jsp",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "POST válido e total decimal",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "POST hours: comportamento observado",
+            "passed": true,
+            "detail": "Legado aceita zero/futuro; integração rejeita. Correção funcional anterior à contribuição de qualidade."
+          },
+          {
+            "case": "persistência de hours",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "POST date: comportamento observado",
+            "passed": true,
+            "detail": "Legado aceita zero/futuro; integração rejeita. Correção funcional anterior à contribuição de qualidade."
+          },
+          {
+            "case": "persistência de date",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "POST formato inválido",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "fim de semana: comportamento registrado",
+            "passed": true,
+            "detail": "Legado grava sem aviso; integração grava com aviso. A JSP legada não acionava o BillingService."
+          }
+        ],
+        "runtime": "26.0.0.11",
+        "provisioning": "Runtime completo; drivers Derby extraídos do WAR; mesmos server.xml e dados iniciais; portas e diretórios isolados; locale en_US e fuso America/Sao_Paulo.",
+        "screenshot": "build\\reports\\quality\\http\\legacy-hours.png",
+        "video": "build\\reports\\quality\\http\\legacy-demo.mp4",
+        "status": "PASS",
+        "database_mode": "embedded Derby fallback"
+      },
+      {
+        "label": "quality",
+        "cases": [
+          {
+            "case": "GET index.jsp",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "GET customers.jsp",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "GET users.jsp",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "GET categories.jsp",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "GET hours.jsp",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "GET reports.jsp",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "GET rota /hours",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "view protegida",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "POST válido e total decimal",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "POST hours: comportamento observado",
+            "passed": true,
+            "detail": "Legado aceita zero/futuro; integração rejeita. Correção funcional anterior à contribuição de qualidade."
+          },
+          {
+            "case": "persistência de hours",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "POST date: comportamento observado",
+            "passed": true,
+            "detail": "Legado aceita zero/futuro; integração rejeita. Correção funcional anterior à contribuição de qualidade."
+          },
+          {
+            "case": "persistência de date",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "POST formato inválido",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "fim de semana: comportamento registrado",
+            "passed": true,
+            "detail": "Legado grava sem aviso; integração grava com aviso. A JSP legada não acionava o BillingService."
+          },
+          {
+            "case": "escape de HTML na JSP real",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "usuário inexistente rejeitado",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "sem gravação para usuário inexistente",
+            "passed": true,
+            "detail": ""
+          }
+        ],
+        "runtime": "26.0.0.11",
+        "provisioning": "Runtime completo; drivers Derby extraídos do WAR; mesmos server.xml e dados iniciais; portas e diretórios isolados; locale en_US e fuso America/Sao_Paulo.",
+        "screenshot": "build\\reports\\quality\\http\\quality-hours.png",
+        "video": "build\\reports\\quality\\http\\quality-demo.mp4",
+        "status": "PASS",
+        "database_mode": "embedded Derby fallback"
+      }
+    ],
+    "demo": "build\\reports\\quality\\http\\demo-comparativa.mp4"
+  }
+}
