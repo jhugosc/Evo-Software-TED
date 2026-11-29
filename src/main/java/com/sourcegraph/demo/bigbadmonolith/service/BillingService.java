@@ -54,7 +54,7 @@ public class BillingService {
         for (BillableHour hour : hours) {
             BillingCategory category = categoryDAO.findById(hour.getCategoryId());
             if (category != null) {
-                BigDecimal lineAmount = hour.getHours().multiply(category.getHourlyRate());
+                BigDecimal lineAmount = calculateLineAmount(hour, category);
                 totalAmount = totalAmount.add(lineAmount);
                 totalHours = totalHours.add(hour.getHours());
             }
@@ -82,7 +82,7 @@ public class BillingService {
             if (dateLogged.getYear() == year && dateLogged.getMonthOfYear() == month) {
                 BillingCategory category = categoryDAO.findById(hour.getCategoryId());
                 if (category != null) {
-                    BigDecimal lineAmount = hour.getHours().multiply(category.getHourlyRate());
+                    BigDecimal lineAmount = calculateLineAmount(hour, category);
                     totalRevenue = totalRevenue.add(lineAmount);
                     totalHours = totalHours.add(hour.getHours());
                     
@@ -104,6 +104,10 @@ public class BillingService {
         return report;
     }
     
+
+    private static BigDecimal calculateLineAmount(BillableHour hour, BillingCategory category) {
+        return hour.getHours().multiply(category.getHourlyRate());
+    }
 
     public String validateBillableHour(BillableHour hour) {
         return validateBillableHourResult(hour).asText();
