@@ -41,3 +41,7 @@ bin/
 ### Derby Database ###
 data/
 derby.log
+
+### Quality scripts ###
+__pycache__/
+*.py[cod]
