@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
-import java.util.TimeZone;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -83,17 +82,9 @@ class DateTimeUtilsTest {
     }
 
     @Test
-    void displayFormatUsesMonthDayYearWhenZonesMatch() {
-        TimeZone previousJavaZone = TimeZone.getDefault();
-        DateTimeZone previousJodaZone = DateTimeZone.getDefault();
-        try {
-            TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
-            DateTimeZone.setDefault(DateTimeZone.UTC);
-            assertEquals("02/29/2024", DateTimeUtils.formatForDisplay(instant));
-        } finally {
-            TimeZone.setDefault(previousJavaZone);
-            DateTimeZone.setDefault(previousJodaZone);
-        }
+    void displayFormatUsesMonthDayYearInDefaultZone() {
+        DateTime localNoon = new DateTime(2024, 2, 29, 12, 0, DateTimeZone.getDefault());
+        assertEquals("02/29/2024", DateTimeUtils.formatForDisplay(localNoon));
     }
 
     @Test
