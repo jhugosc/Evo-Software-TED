@@ -3,6 +3,7 @@ package com.sourcegraph.demo.bigbadmonolith.controller;
 import com.sourcegraph.demo.bigbadmonolith.dao.*;
 import com.sourcegraph.demo.bigbadmonolith.entity.*;
 import com.sourcegraph.demo.bigbadmonolith.service.BillingService;
+import com.sourcegraph.demo.bigbadmonolith.service.RecentHoursService;
 import com.sourcegraph.demo.bigbadmonolith.service.ValidationResult;
 
 import jakarta.servlet.ServletException;
@@ -16,13 +17,35 @@ import org.joda.time.LocalDate;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.function.Supplier;
 
 @WebServlet(urlPatterns = { "/hours", "/hours.jsp" })
 public class HoursController extends HttpServlet {
 
     private static final String VIEW = "/WEB-INF/views/hours.jsp";
 
-    private static final int MAX_RECENT_HOURS = 20;
+    private final BillingService billingService;
+    private final CustomerDAO customerDAO;
+    private final UserDAO userDAO;
+    private final BillingCategoryDAO categoryDAO;
+    private final BillableHourDAO billableHourDAO;
+    private final Supplier<LocalDate> today;
+
+    public HoursController() {
+        this(new BillingService(), new CustomerDAO(), new UserDAO(),
+                new BillingCategoryDAO(), new BillableHourDAO(), LocalDate::now);
+    }
+
+    HoursController(BillingService billingService, CustomerDAO customerDAO, UserDAO userDAO,
+                    BillingCategoryDAO categoryDAO, BillableHourDAO billableHourDAO,
+                    Supplier<LocalDate> today) {
+        this.billingService = Objects.requireNonNull(billingService);
+        this.customerDAO = Objects.requireNonNull(customerDAO);
+        this.userDAO = Objects.requireNonNull(userDAO);
+        this.categoryDAO = Objects.requireNonNull(categoryDAO);
+        this.billableHourDAO = Objects.requireNonNull(billableHourDAO);
+        this.today = Objects.requireNonNull(today);
+    }
 
     @Override
     protected void doGet(
@@ -66,10 +89,8 @@ public class HoursController extends HttpServlet {
                     parseHours(hours),
                     note,
                     date == null || date.isBlank()
-                            ? LocalDate.now()
+                            ? today.get()
                             : LocalDate.parse(date));
-            BillingService billingService = new BillingService();
-
             ValidationResult result = billingService.registerBillableHour(hour);
 
             if (result.isValid()) {
@@ -126,11 +147,7 @@ public class HoursController extends HttpServlet {
 
         request.setAttribute(
                 "currentDate",
-                LocalDate.now().toString());
-
-        CustomerDAO customerDAO = new CustomerDAO();
-        UserDAO userDAO = new UserDAO();
-        BillingCategoryDAO categoryDAO = new BillingCategoryDAO();
+                today.get().toString());
 
         List<Customer> customers = new ArrayList<>();
         List<User> users = new ArrayList<>();
@@ -164,7 +181,7 @@ public class HoursController extends HttpServlet {
         try {
             request.setAttribute(
                     "recentHours",
-                    loadRecentHours(customers, users, categories));
+                    RecentHoursService.prepareRows(billableHourDAO.findAll(), customers, users, categories));
 
         } catch (Exception e) {
 
@@ -178,85 +195,4 @@ public class HoursController extends HttpServlet {
         }
     }
 
-    private List<Map<String, Object>> loadRecentHours(
-            List<Customer> customers,
-            List<User> users,
-            List<BillingCategory> categories) throws Exception {
-
-        BillableHourDAO billableHourDAO = new BillableHourDAO();
-
-        List<BillableHour> hours = new ArrayList<>(billableHourDAO.findAll());
-
-        Map<Long, Customer> customerMap = new HashMap<>();
-        Map<Long, User> userMap = new HashMap<>();
-        Map<Long, BillingCategory> categoryMap = new HashMap<>();
-
-        for (Customer customer : customers) {
-            customerMap.put(customer.getId(), customer);
-        }
-
-        for (User user : users) {
-            userMap.put(user.getId(), user);
-        }
-
-        for (BillingCategory category : categories) {
-            categoryMap.put(category.getId(), category);
-        }
-
-        hours.sort((h1, h2) -> {
-
-            int dateCompare = h2.getDateLogged().compareTo(h1.getDateLogged());
-
-            if (dateCompare != 0) {
-                return dateCompare;
-            }
-
-            return h2.getCreatedAt().compareTo(h1.getCreatedAt());
-        });
-
-        List<Map<String, Object>> rows = new ArrayList<>();
-
-        for (BillableHour hour : hours) {
-
-            if (rows.size() >= MAX_RECENT_HOURS) {
-                break;
-            }
-
-            Customer customer = customerMap.get(hour.getCustomerId());
-
-            User user = userMap.get(hour.getUserId());
-
-            BillingCategory category = categoryMap.get(hour.getCategoryId());
-
-            if (customer == null || user == null || category == null) {
-                continue;
-            }
-
-            BigDecimal total = BillingService.calculateLineAmount(hour, category);
-
-            Map<String, Object> row = new HashMap<>();
-
-            row.put("date", hour.getDateLogged().toString());
-            row.put("customerName", customer.getName());
-            row.put("userName", user.getName());
-            row.put("categoryName", category.getName());
-            row.put("hours", hour.getHours());
-
-            row.put(
-                    "rate",
-                    String.format("%.2f", category.getHourlyRate()));
-
-            row.put(
-                    "total",
-                    String.format("%.2f", total));
-
-            row.put(
-                    "note",
-                    hour.getNote() != null ? hour.getNote() : "");
-
-            rows.add(row);
-        }
-
-        return rows;
-    }
 }
