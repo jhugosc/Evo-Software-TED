@@ -7,7 +7,6 @@ import com.sourcegraph.demo.bigbadmonolith.dao.UserDAO;
 import com.sourcegraph.demo.bigbadmonolith.entity.BillableHour;
 import com.sourcegraph.demo.bigbadmonolith.entity.BillingCategory;
 import com.sourcegraph.demo.bigbadmonolith.entity.Customer;
-import com.sourcegraph.demo.bigbadmonolith.util.DateTimeUtils;
 import org.joda.time.LocalDate;
 
 import java.math.BigDecimal;
@@ -23,6 +22,7 @@ public class BillingService {
     private final BillingCategoryDAO categoryDAO;
     private final CustomerDAO customerDAO;
     private final BillableHourValidator validator;
+    private final Supplier<LocalDate> today;
 
     public BillingService() {
         this(new BillableHourDAO(), new BillingCategoryDAO(), new CustomerDAO());
@@ -37,6 +37,7 @@ public class BillingService {
         this.billableHourDAO = billableHourDAO;
         this.categoryDAO = categoryDAO;
         this.customerDAO = customerDAO;
+        this.today = today;
         this.validator = new BillableHourValidator(customerDAO, categoryDAO, userDAO, today);
     }
     
@@ -50,9 +51,10 @@ public class BillingService {
         
         BigDecimal totalAmount = BigDecimal.ZERO;
         BigDecimal totalHours = BigDecimal.ZERO;
+        Map<Long, BillingCategory> categories = new HashMap<>();
         
         for (BillableHour hour : hours) {
-            BillingCategory category = categoryDAO.findById(hour.getCategoryId());
+            BillingCategory category = findCategory(hour.getCategoryId(), categories);
             if (category != null) {
                 BigDecimal lineAmount = calculateLineAmount(hour, category);
                 totalAmount = totalAmount.add(lineAmount);
@@ -65,22 +67,28 @@ public class BillingService {
         bill.put("billableHours", hours);
         bill.put("totalHours", totalHours);
         bill.put("totalAmount", totalAmount);
-        bill.put("generatedDate", DateTimeUtils.getCurrentDateAndLog());
+        LocalDate generatedDate = today.get();
+        System.out.println("Current date requested: " + generatedDate);
+        bill.put("generatedDate", generatedDate);
         
         return bill;
     }
     
     public Map<String, Object> generateMonthlyReport(int year, int month) throws SQLException {
+        if (month < 1 || month > 12) {
+            throw new IllegalArgumentException("Month must be between 1 and 12.");
+        }
         List<BillableHour> allHours = billableHourDAO.findAll();
         
         BigDecimal totalRevenue = BigDecimal.ZERO;
         BigDecimal totalHours = BigDecimal.ZERO;
         Map<String, BigDecimal> revenueByCategory = new HashMap<>();
+        Map<Long, BillingCategory> categories = new HashMap<>();
         
         for (BillableHour hour : allHours) {
             LocalDate dateLogged = hour.getDateLogged();
             if (dateLogged.getYear() == year && dateLogged.getMonthOfYear() == month) {
-                BillingCategory category = categoryDAO.findById(hour.getCategoryId());
+                BillingCategory category = findCategory(hour.getCategoryId(), categories);
                 if (category != null) {
                     BigDecimal lineAmount = calculateLineAmount(hour, category);
                     totalRevenue = totalRevenue.add(lineAmount);
@@ -99,11 +107,18 @@ public class BillingService {
         report.put("totalRevenue", totalRevenue);
         report.put("totalHours", totalHours);
         report.put("revenueByCategory", revenueByCategory);
-        report.put("generatedDate", LocalDate.now());
+        report.put("generatedDate", today.get());
         
         return report;
     }
     
+
+    private BillingCategory findCategory(Long id, Map<Long, BillingCategory> categories) throws SQLException {
+        if (!categories.containsKey(id)) {
+            categories.put(id, categoryDAO.findById(id));
+        }
+        return categories.get(id);
+    }
 
     private static BigDecimal calculateLineAmount(BillableHour hour, BillingCategory category) {
         return hour.getHours().multiply(category.getHourlyRate());

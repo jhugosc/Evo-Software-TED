@@ -3,6 +3,7 @@ package com.sourcegraph.demo.bigbadmonolith.service;
 import com.sourcegraph.demo.bigbadmonolith.dao.BillableHourDAO;
 import com.sourcegraph.demo.bigbadmonolith.dao.BillingCategoryDAO;
 import com.sourcegraph.demo.bigbadmonolith.dao.CustomerDAO;
+import com.sourcegraph.demo.bigbadmonolith.dao.UserDAO;
 import com.sourcegraph.demo.bigbadmonolith.entity.BillableHour;
 import com.sourcegraph.demo.bigbadmonolith.entity.BillingCategory;
 import com.sourcegraph.demo.bigbadmonolith.entity.Customer;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -19,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class BillingServiceReportTest {
     private static final LocalDate FEBRUARY = new LocalDate(2024, 2, 1);
+    private static final LocalDate TODAY = new LocalDate(2025, 3, 15);
+    private final Map<Long, Integer> categoryLookups = new HashMap<>();
     private final Customer customer = new Customer(1L, "Acme", "acme@example.com", null, null);
     private final Map<Long, BillingCategory> categories = Map.of(
             10L, new BillingCategory(10L, "Support", null, new BigDecimal("10.15")),
@@ -40,6 +44,7 @@ class BillingServiceReportTest {
         BillingCategoryDAO categoryDAO = new BillingCategoryDAO() {
             @Override
             public BillingCategory findById(Long id) {
+                categoryLookups.merge(id, 1, Integer::sum);
                 return categories.get(id);
             }
         };
@@ -49,7 +54,7 @@ class BillingServiceReportTest {
                 return customer.getId().equals(id) ? customer : null;
             }
         };
-        return new BillingService(hourDAO, categoryDAO, customerDAO);
+        return new BillingService(hourDAO, categoryDAO, customerDAO, new UserDAO(), () -> TODAY);
     }
 
     private BillableHour entry(long customerId, long categoryId, String hours, LocalDate date) {
@@ -125,8 +130,46 @@ class BillingServiceReportTest {
     }
 
     @Test
-    void invalidMonthReturnsEmptyReportWithRequestedMonth() throws SQLException {
-        assertEmptyReportForMonth(13);
+    void rejectsMonthAboveTwelve() {
+        BillingService service = serviceWith();
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> service.generateMonthlyReport(2024, 13));
+        assertEquals("Month must be between 1 and 12.", error.getMessage());
+    }
+
+    @Test
+    void rejectsMonthBelowOne() {
+        BillingService service = serviceWith();
+        assertThrows(IllegalArgumentException.class, () -> service.generateMonthlyReport(2024, 0));
+    }
+
+    @Test
+    void acceptsFirstAndLastMonths() throws SQLException {
+        assertEmptyReportForMonth(1);
+        assertEmptyReportForMonth(12);
+    }
+
+    @Test
+    void eachOperationLooksUpEachCategoryOnceAndPreservesDecimalScale() throws SQLException {
+        BillingService service = serviceWith(entry(1, 10, "0.10", FEBRUARY), entry(1, 99, "7", FEBRUARY),
+                entry(1, 10, "0.30", FEBRUARY), entry(1, 99, "8", FEBRUARY));
+
+        Map<String, Object> bill = service.generateCustomerBill(1L);
+        assertEquals(Map.of(10L, 1, 99L, 1), categoryLookups);
+        assertEquals(new BigDecimal("4.0600"), bill.get("totalAmount"));
+        assertEquals(new BigDecimal("0.40"), bill.get("totalHours"));
+
+        Map<String, Object> report = service.generateMonthlyReport(2024, 2);
+        assertEquals(Map.of(10L, 2, 99L, 2), categoryLookups);
+        assertEquals(new BigDecimal("4.0600"), report.get("totalRevenue"));
+        assertEquals(new BigDecimal("0.40"), report.get("totalHours"));
+    }
+
+    @Test
+    void billAndReportUseInjectedGenerationDate() throws SQLException {
+        BillingService service = serviceWith();
+        assertEquals(TODAY, service.generateCustomerBill(1L).get("generatedDate"));
+        assertEquals(TODAY, service.generateMonthlyReport(2024, 2).get("generatedDate"));
     }
 
     private void assertEmptyReportForMonth(int month) throws SQLException {
