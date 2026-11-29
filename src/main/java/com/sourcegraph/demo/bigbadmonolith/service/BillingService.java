@@ -3,6 +3,7 @@ package com.sourcegraph.demo.bigbadmonolith.service;
 import com.sourcegraph.demo.bigbadmonolith.dao.BillableHourDAO;
 import com.sourcegraph.demo.bigbadmonolith.dao.BillingCategoryDAO;
 import com.sourcegraph.demo.bigbadmonolith.dao.CustomerDAO;
+import com.sourcegraph.demo.bigbadmonolith.dao.UserDAO;
 import com.sourcegraph.demo.bigbadmonolith.entity.BillableHour;
 import com.sourcegraph.demo.bigbadmonolith.entity.BillingCategory;
 import com.sourcegraph.demo.bigbadmonolith.entity.Customer;
@@ -14,6 +15,7 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 public class BillingService {
     
@@ -27,10 +29,15 @@ public class BillingService {
     }
 
     public BillingService(BillableHourDAO billableHourDAO, BillingCategoryDAO categoryDAO, CustomerDAO customerDAO) {
+        this(billableHourDAO, categoryDAO, customerDAO, new UserDAO(), LocalDate::now);
+    }
+
+    public BillingService(BillableHourDAO billableHourDAO, BillingCategoryDAO categoryDAO, CustomerDAO customerDAO,
+                          UserDAO userDAO, Supplier<LocalDate> today) {
         this.billableHourDAO = billableHourDAO;
         this.categoryDAO = categoryDAO;
         this.customerDAO = customerDAO;
-        this.validator = new BillableHourValidator(customerDAO, categoryDAO);
+        this.validator = new BillableHourValidator(customerDAO, categoryDAO, userDAO, today);
     }
     
     public Map<String, Object> generateCustomerBill(Long customerId) throws SQLException {

@@ -3,9 +3,11 @@ package com.sourcegraph.demo.bigbadmonolith.service;
 import com.sourcegraph.demo.bigbadmonolith.dao.BillableHourDAO;
 import com.sourcegraph.demo.bigbadmonolith.dao.BillingCategoryDAO;
 import com.sourcegraph.demo.bigbadmonolith.dao.CustomerDAO;
+import com.sourcegraph.demo.bigbadmonolith.dao.UserDAO;
 import com.sourcegraph.demo.bigbadmonolith.entity.BillableHour;
 import com.sourcegraph.demo.bigbadmonolith.entity.BillingCategory;
 import com.sourcegraph.demo.bigbadmonolith.entity.Customer;
+import com.sourcegraph.demo.bigbadmonolith.entity.User;
 import org.joda.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,6 +18,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BillingServiceTest {
@@ -23,25 +26,40 @@ class BillingServiceTest {
     private static final Long CATEGORY_ID = 20L;
     private static final LocalDate MONDAY = new LocalDate(2020, 1, 6);
 
+    private static final LocalDate TODAY = MONDAY.plusWeeks(1);
+    private final UserDAO userDAO = new UserDAO() {
+        @Override
+        public User findById(Long id) {
+            assertNotNull(id);
+            return id.equals(1L) ? new User() : null;
+        }
+    };
+
     private BillingService service;
     private final BillableHour hour = new BillableHour(CUSTOMER_ID, 1L, CATEGORY_ID,
             BigDecimal.ONE, null, MONDAY);
 
     @BeforeEach
     void setUp() {
+        service = createService(userDAO);
+    }
+
+    private BillingService createService(UserDAO userDAO) {
         CustomerDAO customerDAO = new CustomerDAO() {
             @Override
             public Customer findById(Long id) {
+                assertNotNull(id);
                 return CUSTOMER_ID.equals(id) ? new Customer() : null;
             }
         };
         BillingCategoryDAO categoryDAO = new BillingCategoryDAO() {
             @Override
             public BillingCategory findById(Long id) {
+                assertNotNull(id);
                 return CATEGORY_ID.equals(id) ? new BillingCategory() : null;
             }
         };
-        service = new BillingService(new BillableHourDAO(), categoryDAO, customerDAO);
+        return new BillingService(new BillableHourDAO(), categoryDAO, customerDAO, userDAO, () -> TODAY);
     }
 
     @Test
@@ -69,7 +87,7 @@ class BillingServiceTest {
 
     @Test
     void rejectsFutureDate() {
-        hour.setDateLogged(LocalDate.now().plusDays(7));
+        hour.setDateLogged(TODAY.plusDays(1));
         assertEquals("Date logged cannot be in the future.", service.validateBillableHour(hour));
     }
 
@@ -154,7 +172,7 @@ class BillingServiceTest {
                 throw new SQLException();
             }
         };
-        service = new BillingService(new BillableHourDAO(), categoryDAO, customerDAO);
+        service = new BillingService(new BillableHourDAO(), categoryDAO, customerDAO, userDAO, () -> TODAY);
         hour.setDateLogged(null);
         ValidationResult result = service.validateBillableHourResult(hour);
 
@@ -164,5 +182,47 @@ class BillingServiceTest {
         assertTrue(result.warnings().isEmpty());
         assertEquals("Database error checking customer. Database error checking category. Date logged is required.",
                 service.validateBillableHour(hour));
+    }
+
+    @Test
+    void rejectsNullEntry() {
+        assertEquals(List.of("Billable hour is required."), service.validateBillableHourResult(null).errors());
+    }
+
+    @Test
+    void rejectsNullIdsWithoutQueryingDaos() {
+        hour.setCustomerId(null);
+        hour.setCategoryId(null);
+        hour.setUserId(null);
+        assertEquals(List.of("Invalid customer ID.", "Invalid category ID.", "Invalid user ID."),
+                service.validateBillableHourResult(hour).errors());
+    }
+
+    @Test
+    void rejectsMissingUser() {
+        hour.setUserId(99L);
+        assertEquals(List.of("Invalid user ID."), service.validateBillableHourResult(hour).errors());
+    }
+
+    @Test
+    void acceptsEntryOnCurrentDate() {
+        hour.setDateLogged(TODAY);
+        assertEquals("", service.validateBillableHour(hour));
+    }
+
+    @Test
+    void userQueryFailureIsAnErrorAndValidationContinues() {
+        service = createService(new UserDAO() {
+            @Override
+            public User findById(Long id) {
+                throw new RuntimeException("Failed to find user by id", new SQLException());
+            }
+        });
+        hour.setDateLogged(MONDAY.plusDays(5));
+        ValidationResult result = service.validateBillableHourResult(hour);
+
+        assertFalse(result.isValid());
+        assertEquals(List.of("Database error checking user."), result.errors());
+        assertEquals(List.of("Warning: Hours logged on weekend."), result.warnings());
     }
 }
