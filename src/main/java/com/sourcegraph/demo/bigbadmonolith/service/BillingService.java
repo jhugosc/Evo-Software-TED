@@ -124,6 +124,20 @@ public class BillingService {
         return hour.getHours().multiply(category.getHourlyRate());
     }
 
+    /**
+     * Validates the entry and saves it once if there are no errors. Warnings allow registration.
+     * @param hour the entry to register, or null to receive a validation error
+     * @return errors and warnings; a valid result means the DAO completed the save
+     * @throws SQLException if the DAO reports a persistence failure
+     */
+    public ValidationResult registerBillableHour(BillableHour hour) throws SQLException {
+        ValidationResult result = validateBillableHourResult(hour);
+        if (result.isValid()) {
+            billableHourDAO.save(hour);
+        }
+        return result;
+    }
+
     public String validateBillableHour(BillableHour hour) {
         return validateBillableHourResult(hour).asText();
     }

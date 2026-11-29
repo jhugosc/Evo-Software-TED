@@ -14,11 +14,14 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BillingServiceTest {
@@ -36,6 +39,8 @@ class BillingServiceTest {
     };
 
     private BillingService service;
+    private final List<BillableHour> saveAttempts = new ArrayList<>();
+    private SQLException saveFailure;
     private final BillableHour hour = new BillableHour(CUSTOMER_ID, 1L, CATEGORY_ID,
             BigDecimal.ONE, null, MONDAY);
 
@@ -59,7 +64,57 @@ class BillingServiceTest {
                 return CATEGORY_ID.equals(id) ? new BillingCategory() : null;
             }
         };
-        return new BillingService(new BillableHourDAO(), categoryDAO, customerDAO, userDAO, () -> TODAY);
+        BillableHourDAO hourDAO = new BillableHourDAO() {
+            @Override
+            public BillableHour save(BillableHour entry) throws SQLException {
+                saveAttempts.add(entry);
+                if (saveFailure != null) {
+                    throw saveFailure;
+                }
+                return entry;
+            }
+        };
+        return new BillingService(hourDAO, categoryDAO, customerDAO, userDAO, () -> TODAY);
+    }
+
+    @Test
+    void registersValidEntryOnce() throws SQLException {
+        ValidationResult result = service.registerBillableHour(hour);
+        assertTrue(result.isValid());
+        assertTrue(result.warnings().isEmpty());
+        assertEquals(List.of(hour), saveAttempts);
+    }
+
+    @Test
+    void skipsPersistenceForInvalidEntry() throws SQLException {
+        hour.setHours(BigDecimal.ZERO);
+        ValidationResult result = service.registerBillableHour(hour);
+        assertEquals(List.of("Hours must be greater than zero."), result.errors());
+        assertTrue(saveAttempts.isEmpty());
+    }
+
+    @Test
+    void registersWeekendEntryWithWarning() throws SQLException {
+        hour.setDateLogged(MONDAY.plusDays(5));
+        ValidationResult result = service.registerBillableHour(hour);
+        assertTrue(result.isValid());
+        assertEquals(List.of("Warning: Hours logged on weekend."), result.warnings());
+        assertEquals(List.of(hour), saveAttempts);
+    }
+
+    @Test
+    void skipsPersistenceForFutureEntry() throws SQLException {
+        hour.setDateLogged(TODAY.plusDays(1));
+        ValidationResult result = service.registerBillableHour(hour);
+        assertEquals(List.of("Date logged cannot be in the future."), result.errors());
+        assertTrue(saveAttempts.isEmpty());
+    }
+
+    @Test
+    void propagatesPersistenceFailure() {
+        saveFailure = new SQLException("Insert failed");
+        assertSame(saveFailure, assertThrows(SQLException.class, () -> service.registerBillableHour(hour)));
+        assertEquals(List.of(hour), saveAttempts);
     }
 
     @Test
