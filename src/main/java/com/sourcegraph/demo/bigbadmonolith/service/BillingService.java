@@ -120,7 +120,7 @@ public class BillingService {
         return categories.get(id);
     }
 
-    private static BigDecimal calculateLineAmount(BillableHour hour, BillingCategory category) {
+    public static BigDecimal calculateLineAmount(BillableHour hour, BillingCategory category) {
         return hour.getHours().multiply(category.getHourlyRate());
     }
 
