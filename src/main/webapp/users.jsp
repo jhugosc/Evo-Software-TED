@@ -12,7 +12,7 @@
         String email = request.getParameter("email");
         
         try {
-            User user = new User(name, email);
+            User user = new User(email, name);
             userDAO.save(user);
             message = "User added successfully!";
         } catch (Exception e) {
