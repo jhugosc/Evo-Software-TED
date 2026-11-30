@@ -121,6 +121,9 @@ def record(base, label, output):
             evaluate('window.scrollTo(0,0)')
             submit('0', '2024-01-08', 'QA-video-zero', title + (' | Legado aceita zero: defeito caracterizado'
                    if label == 'legacy' else ' | Zero rejeitado pela regra já integrada'))
+            if label == 'quality':
+                submit('24.01', '2024-01-08', 'QA-video-over-limit',
+                       title + ' | Limite confirmado: acima de 24 horas rejeitado no servidor')
             submit('1.25', '2024-01-13', 'QA-video-weekend', title + (' | Fim de semana gravado sem aviso'
                    if label == 'legacy' else ' | Fim de semana gravado com aviso'))
             if label == 'quality':

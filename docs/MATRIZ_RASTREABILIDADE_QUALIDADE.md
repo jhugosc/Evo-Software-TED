@@ -2,6 +2,8 @@
 
 Responsável pela validação: João Hugo (Função 5). Os identificadores abaixo são locais à QA e permitem associação ao catálogo de requisitos do projeto.
 
+O [catálogo de requisitos](CATALOGO_REQUISITOS.md) consolida RF01–RF14, RN01–RN08 e RNF01–RNF06. O limite de 24 horas e a manutenção do aviso de fim de semana foram confirmados pelo responsável pelo repositório em 29/11/2026.
+
 | ID | Comportamento / critério | Código | Teste / evidência | Origem e estado |
 |---|---|---|---|---|
 | QA-R01 | Persistir lançamento válido uma vez | BillingService.registerBillableHour | BillingServiceTest.registersValidEntryOnce; BillingPersistenceIntegrationTest.registerPersistsOnceAndFeedsCustomerBill | Preservação; passa |
@@ -22,6 +24,22 @@ Responsável pela validação: João Hugo (Função 5). Os identificadores abaix
 | QA-R16 | Exibir descrição com escape HTML | WEB-INF/views/hours.jsp, c:out | HTTP escape de HTML na JSP real; integração quotedAndHtmlTextAreStoredAsDataWithoutChangingOtherRecords | Passa no fluxo priorizado |
 | QA-R17 | Preservar contratos comuns de datas | DateTimeUtils | DateTimeUtilsTest: 15 testes sobre legado, integração e branch atual | Passa no recorte comum exercitado |
 | QA-R18 | Cobertura mínima da classe nova | build.gradle, jacocoTestCoverageVerification | Gate de 90% linhas e 80% decisões; resultado 100% / 100% | Passa |
+| QA-R19 | Limitar cada lançamento a 24 horas no servidor | RN02, RF07; BillableHourValidator | BillingServiceTest: limite exato, fração abaixo/acima; integração e HTTP | Evolução funcional confirmada; passa |
+| QA-R20 | Exibir datas no fuso padrão da aplicação | RN07–RN08; DateTimeUtils | DateTimeUtilsRegressionTest: dois cruzamentos de dia e subtipo da exceção | Regressão específica da correção integrada |
+| QA-R21 | Cadastros e relatórios usam o mesmo banco | RF04, RF10–RF12 | HTTP: nome/e-mail, fevereiro comum/bissexto, abril, cobrança e receita nos dois modos | Regressão do WAR real |
+
+## Associação aos requisitos do catálogo
+
+| Requisito | Cenários de qualidade |
+|---|---|
+| RF01–RF05 | Smoke das páginas; QA-R21 para cadastro de usuário; manutenção completa das outras páginas fica fora deste aceite |
+| RF06–RF08 / RN01–RN04 | QA-R01–QA-R05, QA-R11, QA-R14 e QA-R19 |
+| RF09 | QA-R13 |
+| RF10–RF12 / RN05–RN06 | QA-R06–QA-R07 e QA-R21 |
+| RF13 | QA-R12 |
+| RF14 | Inicialização das instâncias HTTP isoladas com dados de exemplo |
+| RN07–RN08 | QA-R17 e QA-R20 |
+| RNF01–RNF06 | Build, QA-R08–QA-R12, QA-R15–QA-R18, ensaio HTTP e preservação do hash da baseline |
 
 ## Funcionalidades validadas somente por smoke
 

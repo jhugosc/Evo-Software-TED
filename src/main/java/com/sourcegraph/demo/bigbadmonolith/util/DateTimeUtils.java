@@ -29,6 +29,7 @@ public class DateTimeUtils {
         return date.toString(DATE_FORMATTER);
     }
 
+    /** @throws IllegalArgumentException quando a data/hora é nula. */
     public static String formatDateTimeVerbose(DateTime dateTime) {
         if (dateTime == null) {
             throw new IllegalArgumentException("DateTime cannot be null");
@@ -62,6 +63,11 @@ public class DateTimeUtils {
         return dayOfWeek >= 1 && dayOfWeek <= 5;
     }
 
+    /**
+     * Formata o instante no fuso padrão da aplicação, preservando a exibição legada.
+     * O fuso do objeto recebido não determina o dia exibido.
+     * @throws NullPointerException quando a data/hora é nula.
+     */
     public static String formatForDisplay(DateTime dateTime) {
         Objects.requireNonNull(dateTime, "DateTime cannot be null");
 

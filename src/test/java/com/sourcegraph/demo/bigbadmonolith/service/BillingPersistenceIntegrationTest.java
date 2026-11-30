@@ -143,6 +143,23 @@ class BillingPersistenceIntegrationTest {
     }
 
     @Test
+    void exactlyTwentyFourHoursArePersisted() throws SQLException {
+        BillableHour hour = entry();
+        hour.setHours(new BigDecimal("24.00"));
+        assertTrue(service.registerBillableHour(hour).isValid());
+        assertEquals(new BigDecimal("24.00"), hours.findById(hour.getId()).getHours());
+    }
+
+    @Test
+    void hoursAboveTwentyFourDoNotWriteAnyRecord() throws SQLException {
+        BillableHour hour = entry();
+        hour.setHours(new BigDecimal("24.01"));
+        assertEquals(List.of("Hours cannot exceed 24."), service.registerBillableHour(hour).errors());
+        assertNull(hour.getId());
+        assertTrue(hours.findByCustomerId(customer.getId()).isEmpty());
+    }
+
+    @Test
     void zeroHoursAndMissingUserDoNotWriteAnyRecord() throws SQLException {
         BillableHour hour = entry();
         hour.setHours(BigDecimal.ZERO);

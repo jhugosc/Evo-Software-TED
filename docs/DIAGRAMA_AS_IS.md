@@ -1,6 +1,6 @@
 # Diagrama da arquitetura atual (AS-IS)
 
-O diagrama a seguir representa a organização atual do Big Bad Monolith em execução no Open Liberty com Apache Derby, evidenciando o acesso direto das páginas JSP às camadas inferiores, a dependência estática de conexões e a concentração de responsabilidades no ciclo de vida e nos serviços.
+O diagrama representa a baseline legada da `main`, commit `8f9d3e4`, executada no Open Liberty com Apache Derby. Ele é preservado para comparação histórica; o fluxo integrado está no diagrama TO-BE.
 
 ```mermaid
 flowchart TD

@@ -11,6 +11,8 @@
 
     <!-- For the purposes of this sample, the keystore creates a default keystore to use with the httpEndpoint -->
     <keyStore id="defaultKeyStore" password="password" />
+    <!-- Senha local de desenvolvimento, como o registro e o keystore deste laboratório. -->
+    <ltpa keysPassword="password" />
 
     <!-- Define an HTTP endpoint -->
     <httpEndpoint id="defaultHttpEndpoint"
