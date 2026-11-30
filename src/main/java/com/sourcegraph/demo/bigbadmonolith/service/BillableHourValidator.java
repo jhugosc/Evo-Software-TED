@@ -8,11 +8,13 @@ import com.sourcegraph.demo.bigbadmonolith.util.DateTimeUtils;
 import org.joda.time.LocalDate;
 
 import java.sql.SQLException;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
 final class BillableHourValidator {
+    private static final BigDecimal MAX_HOURS_PER_ENTRY = new BigDecimal("24");
     private final CustomerDAO customerDAO;
     private final BillingCategoryDAO categoryDAO;
     private final UserDAO userDAO;
@@ -39,6 +41,8 @@ final class BillableHourValidator {
 
         if (hour.getHours() == null || hour.getHours().signum() <= 0) {
             errors.add("Hours must be greater than zero.");
+        } else if (hour.getHours().compareTo(MAX_HOURS_PER_ENTRY) > 0) {
+            errors.add("Hours cannot exceed 24.");
         }
 
         LocalDate date = hour.getDateLogged();

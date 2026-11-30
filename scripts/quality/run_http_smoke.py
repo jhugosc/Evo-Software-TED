@@ -5,6 +5,9 @@ import hashlib
 import io
 import json
 import os
+import re
+from decimal import Decimal
+import xml.etree.ElementTree as ET
 from pathlib import Path
 import shutil
 import socket
@@ -75,7 +78,48 @@ def screenshot(url, path):
     return str(path.relative_to(ROOT)) if path.exists() else None
 
 
-def run_server(wlp, project, label, capture, video=False):
+def server_command(wlp, action, name):
+    if os.name == 'nt':
+        return [str(wlp / 'bin/server.bat'), action, name]
+    return ['bash', str(wlp / 'bin/server'), action, name]
+
+
+def regression_checks(base, check, output):
+    name, email = 'QA Regression User', 'qa-regression@example.test'
+    status, body = http(base, 'users.jsp', dict(action='add', name=name, email=email))
+    check('cadastro preserva nome e email', status == 200 and re.search(
+        r'<td>' + re.escape(name) + r'</td>\s*<td>' + re.escape(email) + r'</td>', body) is not None)
+    customer = 'QA Monthly Regression'
+    _, body = http(base, 'customers.jsp', dict(action='add', name=customer, email='qa-monthly@example.test', address='QA'))
+    match = re.search(r'<td>(\d+)</td>\s*<td>' + customer + r'</td>', body)
+    if not match:
+        raise RuntimeError('Cliente de regressão não foi cadastrado.')
+    customer_id = match.group(1)
+    for year, month, last, following, quantity in [
+            (2024, 2, '2024-02-29', '2024-03-01', '2'),
+            (2024, 4, '2024-04-30', '2024-05-01', '3'),
+            (2025, 2, '2025-02-28', '2025-03-01', '4')]:
+        for date, hours in [(last, quantity), (following, '1')]:
+            _, entry = http(base, 'hours', dict(action='log', customerId=customer_id, userId='1',
+                categoryId='1', hours=hours, date=date, note='QA regression ' + date))
+            if 'Hours logged successfully!' not in entry:
+                raise RuntimeError('Fixture mensal não foi gravada: ' + date)
+        status, body = http(base, f'reports.jsp?reportType=monthly&year={year}&month={month:02}')
+        (output / f'monthly-{year}-{month:02}.html').write_text(body, encoding='utf-8')
+        row = re.search(r'<td>' + customer + r'</td>\s*<td[^>]*>([^<]+)</td>\s*<td[^>]*>\$([^<]+)', body)
+        amount = Decimal(row.group(2).replace(',', '')) if row else None
+        expected = Decimal(quantity) * Decimal('150.00')
+        check(f'relatório mensal {year}-{month:02}', status == 200 and amount == expected,
+              f'Esperado {expected}; obtido {amount}; exclui {following}.')
+    status, body = http(base, 'reports.jsp?reportType=customer&customerId=' + customer_id)
+    check('cobrança usa o mesmo banco dos lançamentos', status == 200 and customer in body
+          and '$1,800.00' in body and 'Error generating' not in body)
+    status, body = http(base, 'reports.jsp?reportType=revenue')
+    check('resumo de receitas usa o mesmo banco', status == 200 and customer in body
+          and '$1,800.00' in body and 'Error generating' not in body)
+
+
+def run_server(wlp, project, label, capture, video=False, force_fallback=False):
     user_dir = Path(tempfile.mkdtemp(prefix='evo-http-' + label + '-'))
     name = 'quality-' + label
     server = user_dir / 'servers' / name
@@ -92,18 +136,26 @@ def run_server(wlp, project, label, capture, video=False):
     configuration = (project / 'src/main/liberty/config/server.xml').read_text(encoding='utf-8')
     configuration = configuration.replace('httpPort="9080"', f'host="127.0.0.1" httpPort="{port}"')
     configuration = configuration.replace('httpsPort="9443"', f'httpsPort="{secure_port}"')
+    if force_fallback:
+        xml = ET.fromstring(configuration)
+        for datasource in xml.findall('dataSource'):
+            xml.remove(datasource)
+        configuration = ET.tostring(xml, encoding='unicode')
     (server / 'server.xml').write_text(configuration, encoding='utf-8')
-    env = dict(os.environ, WLP_USER_DIR=str(user_dir), WLP_OUTPUT_DIR=str(user_dir / 'servers'))
-    command = ['java', '-Xmx384m', '-javaagent:' + str(wlp / 'bin/tools/ws-javaagent.jar'),
-               '-Duser.timezone=America/Sao_Paulo', '-Duser.language=en', '-Duser.country=US',
-               '-Dderby.system.home=' + str(server / 'derby-home'),
-               '-Dderby.stream.error.file=' + str(server / 'logs/derby.log'),
-               '-jar', str(wlp / 'bin/tools/ws-server.jar'), name]
+    options = (project / 'src/main/liberty/config/jvm.options').read_text(encoding='utf-8')
+    options = re.sub(r'(?m)^-Dderby.system.home=.*$', '-Dderby.system.home=' + (server / 'derby-home').as_posix(), options)
+    options = re.sub(r'(?m)^-Dderby.stream.error.file=.*$', '-Dderby.stream.error.file=' + (server / 'logs/derby.log').as_posix(), options)
+    options += '\n-Duser.timezone=America/Sao_Paulo\n-Duser.language=en\n-Duser.country=US\n'
+    (server / 'jvm.options').write_text(options, encoding='utf-8')
+    env = dict(os.environ, WLP_USER_DIR=str(user_dir), WLP_OUTPUT_DIR=str(user_dir / 'servers'),
+               ltpa_keys_password='qa-development-only')
+    command = server_command(wlp, 'run', name)
     base = f'http://127.0.0.1:{port}/big-bad-monolith/'
     console_path = OUTPUT / (label + '-console.log')
     process = None
     result = {'label': label, 'cases': [], 'runtime': VERSION,
-              'provisioning': 'Runtime completo; drivers Derby extraídos do WAR; mesmos server.xml e dados iniciais; portas e diretórios isolados; locale en_US e fuso America/Sao_Paulo.'}
+              'provisioning': 'Lançador nativo do Liberty com opções de JDK; drivers do WAR; portas e bancos isolados; locale en_US, fuso America/Sao_Paulo.',
+              'requested_database_mode': 'embedded' if force_fallback else 'managed'}
 
     def check(case, passed, detail=''):
         result['cases'].append({'case': case, 'passed': bool(passed), 'detail': detail})
@@ -170,6 +222,18 @@ def run_server(wlp, project, label, capture, video=False):
                 check('usuário inexistente rejeitado', 'Invalid user ID.' in body and 'Hours logged successfully!' not in body)
                 _, listing = http(base, 'hours')
                 check('sem gravação para usuário inexistente', 'QA-missing-user' not in listing)
+                _, body = http(base, 'hours', dict(data, hours='24', note='QA-exact-limit'))
+                check('aceita exatamente 24 horas', 'Hours logged successfully!' in body)
+                _, body = http(base, 'hours', dict(data, hours='24.01', note='QA-over-limit'))
+                check('rejeita mais de 24 horas no servidor', 'Hours cannot exceed 24.' in body
+                      and 'Hours logged successfully!' not in body)
+                _, body = http(base, 'hours')
+                check('limite excedido não é persistido', 'QA-over-limit' not in body)
+                regression_checks(base, check, OUTPUT)
+
+                log = (server / 'logs/messages.log').read_text(encoding='utf-8', errors='replace')
+                managed = 'using managed DataSource' in log
+                check('modo de banco solicitado foi exercitado', managed != force_fallback)
 
             if video:
                 from record_browser import record
@@ -182,7 +246,7 @@ def run_server(wlp, project, label, capture, video=False):
     finally:
         if process is not None and process.poll() is None:
             # O comando stop fecha a aplicação/Derby antes de remover o diretório isolado.
-            subprocess.run(['java', '-jar', str(wlp / 'bin/tools/ws-server.jar'), '--stop', name],
+            subprocess.run(server_command(wlp, 'stop', name),
                            env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30,
                            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
             try:
@@ -202,29 +266,41 @@ def run_server(wlp, project, label, capture, video=False):
 
 
 def main():
+    global OUTPUT
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--screenshots', action='store_true')
     parser.add_argument('--record-video', action='store_true')
+    parser.add_argument('--current-only', action='store_true', help='Valida somente o código atual, sem reconstruir o legado.')
+    parser.add_argument('--check-fallback', action='store_true', help='Repete a validação atual sem o DataSource JNDI.')
     args = parser.parse_args()
     OUTPUT.mkdir(parents=True, exist_ok=True)
     wlp = runtime()
     results = {'executed_at_brt': datetime.now(timezone(timedelta(hours=-3))).isoformat(timespec='seconds'),
                'legacy_ref': LEGACY, 'quality_head': git('rev-parse', 'HEAD'), 'servers': []}
-    with tempfile.TemporaryDirectory(prefix='evo-http-legacy-source-') as directory:
-        project = Path(directory)
-        with zipfile.ZipFile(io.BytesIO(subprocess.check_output(['git', 'archive', '--format=zip', LEGACY], cwd=ROOT))) as package:
-            package.extractall(project)
-        build = subprocess.run(['java', '-jar', str(ROOT / 'gradle/wrapper/gradle-wrapper.jar'),
-                                '-p', str(project), 'war', '--console=plain'],
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace')
-        (OUTPUT / 'legacy-war.log').write_text(build.stdout, encoding='utf-8')
-        if build.returncode:
-            raise RuntimeError('Build do WAR legado falhou.')
-        results['servers'].append(run_server(wlp, project, 'legacy', args.screenshots, args.record_video))
+    root_output = OUTPUT
+    if not args.current_only:
+        with tempfile.TemporaryDirectory(prefix='evo-http-legacy-source-') as directory:
+            project = Path(directory)
+            with zipfile.ZipFile(io.BytesIO(subprocess.check_output(['git', 'archive', '--format=zip', LEGACY], cwd=ROOT))) as package:
+                package.extractall(project)
+            build = subprocess.run(['java', '-jar', str(ROOT / 'gradle/wrapper/gradle-wrapper.jar'),
+                                    '-p', str(project), 'war', '--console=plain'],
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace')
+            (OUTPUT / 'legacy-war.log').write_text(build.stdout, encoding='utf-8')
+            if build.returncode:
+                raise RuntimeError('Build do WAR legado falhou.')
+            results['servers'].append(run_server(wlp, project, 'legacy', args.screenshots, args.record_video))
     results['servers'].append(run_server(wlp, ROOT, 'quality', args.screenshots, args.record_video))
-    if args.record_video and all(s['status'] == 'PASS' for s in results['servers']):
+    if args.record_video and not args.current_only and all(s['status'] == 'PASS' for s in results['servers']):
         from record_browser import combine
         results['demo'] = str(combine(OUTPUT).relative_to(ROOT))
+    elif args.record_video and args.current_only:
+        results['demo'] = results['servers'][-1].get('video')
+    if args.check_fallback:
+        OUTPUT = root_output / 'embedded'
+        OUTPUT.mkdir(exist_ok=True)
+        results['servers'].append(run_server(wlp, ROOT, 'quality', False, force_fallback=True))
+        OUTPUT = root_output
     (OUTPUT / 'results.json').write_text(json.dumps(results, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(OUTPUT / 'results.json', flush=True)
     if any(s['status'] != 'PASS' for s in results['servers']):

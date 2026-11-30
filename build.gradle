@@ -86,8 +86,22 @@ check.dependsOn jacocoTestCoverageVerification
 
 // Liberty configuration
 liberty {
+    runtime = [group: 'io.openliberty', name: 'openliberty-runtime', version: '26.0.0.11']
     server {
         name = 'defaultServer'
         configDirectory = file('src/main/liberty/config')
     }
+}
+
+// Disponibiliza ao DataSource do Liberty os mesmos drivers empacotados no WAR.
+tasks.register('copyDerbyDrivers', Copy) {
+    dependsOn tasks.named('libertyCreate')
+    from(configurations.runtimeClasspath) {
+        include 'derby*.jar'
+    }
+    into(layout.buildDirectory.dir("wlp/usr/servers/${liberty.server.name}/derby"))
+}
+
+tasks.named('deploy') {
+    dependsOn tasks.named('copyDerbyDrivers')
 }

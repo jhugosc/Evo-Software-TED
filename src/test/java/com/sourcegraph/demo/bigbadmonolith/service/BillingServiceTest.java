@@ -141,6 +141,34 @@ class BillingServiceTest {
     }
 
     @Test
+    void registersExactlyTwentyFourHours() throws SQLException {
+        hour.setHours(new BigDecimal("24.00"));
+        assertTrue(service.registerBillableHour(hour).isValid());
+        assertEquals(List.of(hour), saveAttempts);
+    }
+
+    @Test
+    void rejectsHoursAboveTwentyFourWithoutPersisting() throws SQLException {
+        hour.setHours(new BigDecimal("25"));
+        assertEquals(List.of("Hours cannot exceed 24."), service.registerBillableHour(hour).errors());
+        assertTrue(saveAttempts.isEmpty());
+    }
+
+    @Test
+    void rejectsFractionJustAboveTwentyFourBeforeDatabaseRounding() throws SQLException {
+        hour.setHours(new BigDecimal("24.0001"));
+        assertEquals(List.of("Hours cannot exceed 24."), service.registerBillableHour(hour).errors());
+        assertTrue(saveAttempts.isEmpty());
+    }
+
+    @Test
+    void registersFractionBelowTwentyFour() throws SQLException {
+        hour.setHours(new BigDecimal("23.75"));
+        assertTrue(service.registerBillableHour(hour).isValid());
+        assertEquals(List.of(hour), saveAttempts);
+    }
+
+    @Test
     void rejectsFutureDate() {
         hour.setDateLogged(TODAY.plusDays(1));
         assertEquals("Date logged cannot be in the future.", service.validateBillableHour(hour));

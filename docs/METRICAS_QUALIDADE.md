@@ -7,16 +7,16 @@ Dados completos: [metricas.json](evidencias/qualidade/metricas.json).
 
 1. Legado: `8f9d3e4`, preservado na `main`.
 2. Integração recebida: `a40fea3`, antes desta contribuição de qualidade.
-3. Código de qualidade: `b04a025`, sobre a integração; o JSON também identifica o HEAD da coleta e o SHA-256 do código de produção.
+3. Código inicial de qualidade: `b04a025`; rodada final em `fix/integration-validation`, baseada em `80b5a78`. O JSON identifica a árvore de trabalho pelo SHA-256 das fontes de produção; seu HEAD é o commit base existente no momento da coleta anterior ao commit das evidências.
 
 ## Contadores observados
 
 | Indicador | Legado | Integração recebida | Qualidade |
 |---|---:|---:|---:|
-| Testes da suíte nativa | 0 (`NO-SOURCE`) | 40 | 88 |
+| Testes da suíte nativa | 0 (`NO-SOURCE`) | 40 | 97 |
 | Falhas/erros/ignorados na suíte nativa | Não se aplica | 0 / 0 / 0 | 0 / 0 / 0 |
-| Cobertura de linhas do Java de produção | Não disponível | 232/781 = 29,71% | 540/780 = 69,23% |
-| Cobertura de decisões do Java de produção | Não disponível | 54/212 = 25,47% | 129/212 = 60,85% |
+| Cobertura de linhas do Java de produção | Não disponível | 232/781 = 29,71% | 543/783 = 69,35% |
+| Cobertura de decisões do Java de produção | Não disponível | 54/212 = 25,47% | 131/214 = 61,21% |
 | Blocos de scriptlet executável na view de horas | 8 | 0 | 0 |
 | Instanciações diretas de DAO na view de horas | 4 | 0 | 0 |
 | Instanciações diretas de DAO no controlador | Não se aplica | 4 | 4, no construtor de compatibilidade |
@@ -25,11 +25,11 @@ Dados completos: [metricas.json](evidencias/qualidade/metricas.json).
 | Complexidade lexical de `findByUserId` | 2 | 1 | 1 |
 | Complexidade lexical do helper `findByForeignKey` | Não existe | 2 | 2 |
 | Complexidade lexical da preparação de horas recentes | Na JSP | 11 em `loadRecentHours` | 11 em `prepareRows` |
-| Proxy de tokens repetidos em janelas de 50 | 1447/7047 = 20,53% | 1597/9009 = 17,73% | 1664/9268 = 17,95% |
+| Proxy de tokens repetidos em janelas de 50 | 1447/7047 = 20,53% | 1597/9009 = 17,73% | 1664/9328 = 17,84% |
 
 O total de linhas instrumentadas depende da estrutura compilada; os denominadores foram publicados para evitar comparar somente percentuais. O aumento da cobertura também decorre da ampliação da suíte. Não se atribui todo o ganho a uma mudança estrutural.
 
-O proxy de repetição aumentou ligeiramente nesta contribuição, com a explicitação das dependências e seus contratos. O número absoluto de tokens repetidos também aumentou no conjunto das refatorações. A extração para `RecentHoursService` mantém a complexidade do processamento em 11; a melhoria demonstrada é sua execução isolada sem HTTP/banco, e não a eliminação dessas decisões.
+O proxy de repetição é ligeiramente superior ao da integração inicial, com a explicitação das dependências e seus contratos. O número absoluto de tokens repetidos também aumentou no conjunto das refatorações. A extração para `RecentHoursService` mantém a complexidade do processamento em 11; a melhoria demonstrada é sua execução isolada sem HTTP/banco, e não a eliminação dessas decisões. A rodada intermediária com 88 testes havia obtido 69,23% de linhas; ela não deve ser confundida com a rodada atual.
 
 ## Método reproduzível
 

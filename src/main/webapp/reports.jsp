@@ -17,7 +17,6 @@
     String month = request.getParameter("month");
     String year = request.getParameter("year");
 
-    String dbUrl = "jdbc:derby:./data/bigbadmonolith;create=true";
     
     DecimalFormat df = new DecimalFormat("#,##0.00");
 %>
@@ -133,8 +132,7 @@
                 double totalHours = 0.0;
                 
                 try {
-                    Class.forName("org.apache.derby.jdbc.EmbeddedDriver");
-                    conn = DriverManager.getConnection(dbUrl);
+                    conn = LibertyConnectionManager.getConnection();
                     
                     pstmt = conn.prepareStatement("SELECT name, email FROM customers WHERE id = ?");
                     pstmt.setInt(1, Integer.parseInt(customerId));
@@ -229,8 +227,7 @@
                 ResultSet rs = null;
                 
                 try {
-                    Class.forName("org.apache.derby.jdbc.EmbeddedDriver");
-                    conn = DriverManager.getConnection(dbUrl);
+                    conn = LibertyConnectionManager.getConnection();
                     
                     java.time.YearMonth selectedMonth = java.time.YearMonth.of(
                         Integer.parseInt(year),
@@ -312,8 +309,7 @@
                 ResultSet rs = null;
                 
                 try {
-                    Class.forName("org.apache.derby.jdbc.EmbeddedDriver");
-                    conn = DriverManager.getConnection(dbUrl);
+                    conn = LibertyConnectionManager.getConnection();
                     stmt = conn.createStatement();
             %>
             

@@ -1,23 +1,26 @@
-# Diagrama da arquitetura proposta (TO-BE)
+# Arquitetura integrada e evolução
 
-A arquitetura proposta organiza o Big Bad Monolith de forma incremental, preservando Java, Apache Derby e Open Liberty e separando apresentação, controle de requisições, regras de negócio, persistência e utilitários.
+O fluxo de horas já separa view, controle, validação, preparação da tabela e persistência. As setas pontilhadas representam uma proposta futura de injeção do provedor de conexão, ainda não aplicada aos DAOs. As demais JSPs conservam sua estrutura legada; os relatórios usam o mesmo provedor de conexão da aplicação.
 
 ```mermaid
 flowchart TD
-    Browser[Navegador Web] -->|HTTP / Form e Navegacao| Controller[Camada de Controle: Servlets / Controllers]
-    Controller -->|Delega regras e consultas| Service[Camada de Servico: BillingService e Servicos de Dominio]
-    Controller -->|Encaminha dados preparados| JSP[Camada de Apresentacao: JSP como View]
-
-    Listener[StartupListener @WebListener] -->|Coordena inicializacao| InitService[DataInitializationService]
-    InitService -->|Popula dados iniciais via| DAO[Camada DAO: UserDAO, CustomerDAO, BillingCategoryDAO, BillableHourDAO]
-
-    Service -->|Usa DAOs| DAO
-    Service -->|Usa metodos de data/hora| Util[Pacote Util Refatorado: DateTimeUtils]
-
-    DAO -->|Obtem conexao via| ConnProvider[Acesso a Conexoes: ConnectionProvider / DataSource]
-    Listener -.->|Coordena encerramento dos recursos| ConnProvider
-    ConnProvider -->|JDBC / SQL| Derby[(Apache Derby)]
-
-    Service -.->|Opera sobre| Entity[Camada Entity: User, Customer, BillingCategory, BillableHour]
-    DAO -.->|Mapeia e persiste| Entity
+    Browser[Navegador] -->|HTTP hours e hours.jsp| Controller[HoursController]
+    Controller -->|Encaminha atributos| View[WEB-INF views hours.jsp]
+    Controller -->|Registra e valida| Billing[BillingService]
+    Controller -->|Prepara tabela sem I/O| Recent[RecentHoursService]
+    Controller -->|Carrega listas| DAO[DAOs]
+    Billing --> Validator[BillableHourValidator]
+    Billing --> DAO
+    Validator --> DAO
+    Validator --> Util[DateTimeUtils]
+    Recent -->|Calculo decimal| Billing
+    DAO --> LibertyCM[LibertyConnectionManager]
+    Reports[reports.jsp] --> LibertyCM
+    LibertyCM -->|JNDI disponivel| DS[DataSource gerenciado]
+    LibertyCM -->|Fora do conteiner| CM[ConnectionManager embarcado]
+    DS --> Derby[(Apache Derby)]
+    CM --> Derby
+    Listener[StartupListener] --> Init[DataInitializationService]
+    Init --> DAO
+    Provider[Proposta futura ConnectionProvider injetavel] -.-> DAO
 ```

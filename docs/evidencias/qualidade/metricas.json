@@ -1,5 +1,5 @@
 {
-  "collected_at_brt": "2026-11-29T13:14:43-03:00",
+  "collected_at_brt": "2026-11-29T22:17:10-03:00",
   "method": {
     "complexity": "1 + if, for, while, catch, case, ternário, && e ||; comentários/literais ignorados; inclui lambdas no método externo; estimativa lexical, não AST",
     "duplication": "União de tokens em janelas idênticas de 50 tokens no Java de produção; comentários/literais ignorados; indicador aproximado, não percentual de linhas duplicadas de CPD/Sonar",
@@ -100,9 +100,9 @@
     }
   },
   "quality_worktree": {
-    "head": "5dc328852268bf1c994ac9f3f479d28da6d18bc4",
-    "branch": "refactor/quality-testability",
-    "production_source_sha256": "65934ca6d9e3795746a2d9d7dbb34e95f97517b9cb9316a6e4704b5cd9e3e0cd",
+    "head": "80b5a78d3ab5e1b22c020fad66b5c648ebc232ae",
+    "branch": "fix/integration-validation",
+    "production_source_sha256": "7e338da218140659f46d9d835603809fcced572c8289af4a405777c649376dc3",
     "production_java_files": 19,
     "methods": {
       "util/DateTimeUtils.java#formatDateTimeVerbose": {
@@ -155,9 +155,9 @@
     "hours_controller_dao_instantiations": 4,
     "duplication_proxy": {
       "window_tokens": 50,
-      "total_tokens": 9268,
+      "total_tokens": 9328,
       "repeated_tokens": 1664,
-      "repeated_token_ratio": 0.1795
+      "repeated_token_ratio": 0.1784
     },
     "tests": {
       "suites": [
@@ -177,7 +177,7 @@
         },
         {
           "name": "com.sourcegraph.demo.bigbadmonolith.service.BillingPersistenceIntegrationTest",
-          "tests": 10,
+          "tests": 12,
           "failures": 0,
           "errors": 0,
           "skipped": 0
@@ -191,7 +191,7 @@
         },
         {
           "name": "com.sourcegraph.demo.bigbadmonolith.service.BillingServiceTest",
-          "tests": 24,
+          "tests": 28,
           "failures": 0,
           "errors": 0,
           "skipped": 0
@@ -204,6 +204,13 @@
           "skipped": 0
         },
         {
+          "name": "com.sourcegraph.demo.bigbadmonolith.util.DateTimeUtilsRegressionTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
           "name": "com.sourcegraph.demo.bigbadmonolith.util.DateTimeUtilsTest",
           "tests": 15,
           "failures": 0,
@@ -211,7 +218,7 @@
           "skipped": 0
         }
       ],
-      "tests": 88,
+      "tests": 97,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -220,28 +227,28 @@
       "project": {
         "INSTRUCTION": {
           "missed": 951,
-          "covered": 2045,
-          "percent": 68.26
+          "covered": 2063,
+          "percent": 68.45
         },
         "BRANCH": {
           "missed": 83,
-          "covered": 129,
-          "percent": 60.85
+          "covered": 131,
+          "percent": 61.21
         },
         "LINE": {
           "missed": 240,
-          "covered": 540,
-          "percent": 69.23
+          "covered": 543,
+          "percent": 69.35
         },
         "COMPLEXITY": {
           "missed": 97,
-          "covered": 156,
-          "percent": 61.66
+          "covered": 158,
+          "percent": 61.96
         },
         "METHOD": {
           "missed": 40,
-          "covered": 107,
-          "percent": 72.79
+          "covered": 108,
+          "percent": 72.97
         },
         "CLASS": {
           "missed": 3,
@@ -344,27 +351,27 @@
         "com/sourcegraph/demo/bigbadmonolith/service/BillableHourValidator": {
           "INSTRUCTION": {
             "missed": 2,
-            "covered": 151,
-            "percent": 98.69
+            "covered": 167,
+            "percent": 98.82
           },
           "BRANCH": {
             "missed": 1,
-            "covered": 25,
-            "percent": 96.15
+            "covered": 27,
+            "percent": 96.43
           },
           "LINE": {
             "missed": 1,
-            "covered": 42,
-            "percent": 97.67
+            "covered": 45,
+            "percent": 97.83
           },
           "COMPLEXITY": {
             "missed": 1,
-            "covered": 17,
-            "percent": 94.44
+            "covered": 19,
+            "percent": 95.0
           },
           "METHOD": {
             "missed": 0,
-            "covered": 5,
+            "covered": 6,
             "percent": 100.0
           },
           "CLASS": {
@@ -799,8 +806,8 @@
         "com/sourcegraph/demo/bigbadmonolith/util/DateTimeUtils": {
           "INSTRUCTION": {
             "missed": 3,
-            "covered": 94,
-            "percent": 96.91
+            "covered": 96,
+            "percent": 96.97
           },
           "BRANCH": {
             "missed": 1,
@@ -1499,9 +1506,9 @@
     }
   },
   "http_validation": {
-    "executed_at_brt": "2026-11-29T13:04:25-03:00",
+    "executed_at_brt": "2026-11-29T22:14:09-03:00",
     "legacy_ref": "8f9d3e4699a340addaddeb1928b7b21af57e235e",
-    "quality_head": "b04a025b87fefaddb2de2d3796ccdb10bcb84aeb",
+    "quality_head": "80b5a78d3ab5e1b22c020fad66b5c648ebc232ae",
     "servers": [
       {
         "label": "legacy",
@@ -1573,11 +1580,12 @@
           }
         ],
         "runtime": "26.0.0.11",
-        "provisioning": "Runtime completo; drivers Derby extraídos do WAR; mesmos server.xml e dados iniciais; portas e diretórios isolados; locale en_US e fuso America/Sao_Paulo.",
+        "provisioning": "Lançador nativo do Liberty com opções de JDK; drivers do WAR; portas e bancos isolados; locale en_US, fuso America/Sao_Paulo.",
+        "requested_database_mode": "managed",
         "screenshot": "build\\reports\\quality\\http\\legacy-hours.png",
         "video": "build\\reports\\quality\\http\\legacy-demo.mp4",
         "status": "PASS",
-        "database_mode": "embedded Derby fallback"
+        "database_mode": "Liberty DataSource"
       },
       {
         "label": "quality",
@@ -1671,12 +1679,213 @@
             "case": "sem gravação para usuário inexistente",
             "passed": true,
             "detail": ""
+          },
+          {
+            "case": "aceita exatamente 24 horas",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "rejeita mais de 24 horas no servidor",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "limite excedido não é persistido",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "cadastro preserva nome e email",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "relatório mensal 2024-02",
+            "passed": true,
+            "detail": "Esperado 300.00; obtido 300.00; exclui 2024-03-01."
+          },
+          {
+            "case": "relatório mensal 2024-04",
+            "passed": true,
+            "detail": "Esperado 450.00; obtido 450.00; exclui 2024-05-01."
+          },
+          {
+            "case": "relatório mensal 2025-02",
+            "passed": true,
+            "detail": "Esperado 600.00; obtido 600.00; exclui 2025-03-01."
+          },
+          {
+            "case": "cobrança usa o mesmo banco dos lançamentos",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "resumo de receitas usa o mesmo banco",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "modo de banco solicitado foi exercitado",
+            "passed": true,
+            "detail": ""
           }
         ],
         "runtime": "26.0.0.11",
-        "provisioning": "Runtime completo; drivers Derby extraídos do WAR; mesmos server.xml e dados iniciais; portas e diretórios isolados; locale en_US e fuso America/Sao_Paulo.",
+        "provisioning": "Lançador nativo do Liberty com opções de JDK; drivers do WAR; portas e bancos isolados; locale en_US, fuso America/Sao_Paulo.",
+        "requested_database_mode": "managed",
         "screenshot": "build\\reports\\quality\\http\\quality-hours.png",
         "video": "build\\reports\\quality\\http\\quality-demo.mp4",
+        "status": "PASS",
+        "database_mode": "Liberty DataSource"
+      },
+      {
+        "label": "quality",
+        "cases": [
+          {
+            "case": "GET index.jsp",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "GET customers.jsp",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "GET users.jsp",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "GET categories.jsp",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "GET hours.jsp",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "GET reports.jsp",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "GET rota /hours",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "view protegida",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "POST válido e total decimal",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "POST hours: comportamento observado",
+            "passed": true,
+            "detail": "Legado aceita zero/futuro; integração rejeita. Correção funcional anterior à contribuição de qualidade."
+          },
+          {
+            "case": "persistência de hours",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "POST date: comportamento observado",
+            "passed": true,
+            "detail": "Legado aceita zero/futuro; integração rejeita. Correção funcional anterior à contribuição de qualidade."
+          },
+          {
+            "case": "persistência de date",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "POST formato inválido",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "fim de semana: comportamento registrado",
+            "passed": true,
+            "detail": "Legado grava sem aviso; integração grava com aviso. A JSP legada não acionava o BillingService."
+          },
+          {
+            "case": "escape de HTML na JSP real",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "usuário inexistente rejeitado",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "sem gravação para usuário inexistente",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "aceita exatamente 24 horas",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "rejeita mais de 24 horas no servidor",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "limite excedido não é persistido",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "cadastro preserva nome e email",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "relatório mensal 2024-02",
+            "passed": true,
+            "detail": "Esperado 300.00; obtido 300.00; exclui 2024-03-01."
+          },
+          {
+            "case": "relatório mensal 2024-04",
+            "passed": true,
+            "detail": "Esperado 450.00; obtido 450.00; exclui 2024-05-01."
+          },
+          {
+            "case": "relatório mensal 2025-02",
+            "passed": true,
+            "detail": "Esperado 600.00; obtido 600.00; exclui 2025-03-01."
+          },
+          {
+            "case": "cobrança usa o mesmo banco dos lançamentos",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "resumo de receitas usa o mesmo banco",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "case": "modo de banco solicitado foi exercitado",
+            "passed": true,
+            "detail": ""
+          }
+        ],
+        "runtime": "26.0.0.11",
+        "provisioning": "Lançador nativo do Liberty com opções de JDK; drivers do WAR; portas e bancos isolados; locale en_US, fuso America/Sao_Paulo.",
+        "requested_database_mode": "embedded",
         "status": "PASS",
         "database_mode": "embedded Derby fallback"
       }

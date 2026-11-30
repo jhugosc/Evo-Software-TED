@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [refactored]
   push:
-    branches: [refactor/quality-testability, refactored]
+    branches: ['refactor/**', 'fix/**', refactored]
   workflow_dispatch:
 
 permissions:
@@ -24,6 +24,8 @@ jobs:
           java-version: '21'
       - name: Build, testes e cobertura
         run: bash gradlew build --console=plain
+      - name: Regressao HTTP no Liberty e nos dois modos de banco
+        run: python3 scripts/quality/run_http_smoke.py --current-only --check-fallback
       - name: Metricas reproduziveis
         run: python3 scripts/quality/collect_metrics.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
